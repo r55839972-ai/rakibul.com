@@ -1,209 +1,797 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Pages Per Sheet PDF Tool</title>
-    <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
-    <script src="https://unpkg.com/jszip@3.10.1/dist/jszip.min.js"></script>
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            margin: 0;
-            padding: 20px;
-            background: linear-gradient(45deg, #ff6b6b, #4ecdc4, #45b7d1, #96ceb4);
-            background-size: 400% 400%;
-            animation: gradientShift 10s ease infinite;
-            color: #333;
-            position: relative;
-            overflow-x: hidden;
-        }
-        @keyframes gradientShift {
-            0% { background-position: 0% 50%; }
-            50% { background-position: 100% 50%; }
-            100% { background-position: 0% 50%; }
-        }
-        .floating-elements {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            pointer-events: none;
-            z-index: -1;
-        }
-        .floating-elements div {
-            position: absolute;
-            background: rgba(255, 255, 255, 0.1);
-            border-radius: 50%;
-            animation: float 6s ease-in-out infinite;
-        }
-        @keyframes float {
-            0%, 100% { transform: translateY(0px) rotate(0deg); }
-            50% { transform: translateY(-20px) rotate(180deg); }
-        }
-        .container {
-            max-width: 800px;
-            margin: 0 auto;
-            background: rgba(255, 255, 255, 0.9);
-            padding: 20px;
-            border-radius: 10px;
-            box-shadow: 0 0 10px rgba(0,0,0,0.1);
-        }
-        input, select, button {
-            margin: 10px 0;
-            padding: 10px;
-            width: 100%;
-            box-sizing: border-box;
-        }
-        button {
-            background: #4ecdc4;
-            color: white;
-            border: none;
-            cursor: pointer;
-            transition: background 0.3s;
-        }
-        button:hover { background: #45b7d1; }
-        #progress { display: none; width: 100%; height: 20px; background: #f3f3f3; border-radius: 10px; }
-        #progress-bar { height: 100%; background: #4ecdc4; border-radius: 10px; width: 0%; }
-        #output { margin-top: 20px; }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Slides per page · upload · convert · download</title>
+
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --card: #ffffff;
+    --ink: #1e2b3c;
+    --muted: #5a6e85;
+    --line: #d0dcec;
+    --accent: #1e2b3c;
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  html, body { height: 100%; width: 100%; overflow: hidden; }
+
+  body {
+    font-family: 'Segoe UI', Roboto, system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    background: #e6e9f0;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* ===== ANIMATED BACKGROUND ===== */
+  .bg-wrap { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+  .bg-wrap span {
+    position: absolute; display: block; border-radius: 50%;
+    filter: blur(60px); opacity: 0.55; will-change: transform;
+  }
+  .bg-wrap span:nth-child(1) {
+    width: 38vmax; height: 38vmax;
+    background: radial-gradient(circle at 30% 30%, #a7c7ff, #4f7cff);
+    top: -10%; left: -8%;
+    animation: float1 18s ease-in-out infinite alternate;
+  }
+  .bg-wrap span:nth-child(2) {
+    width: 32vmax; height: 32vmax;
+    background: radial-gradient(circle at 70% 30%, #ffc6e0, #b56bff);
+    bottom: -12%; right: -6%;
+    animation: float2 22s ease-in-out infinite alternate;
+  }
+  .bg-wrap span:nth-child(3) {
+    width: 26vmax; height: 26vmax;
+    background: radial-gradient(circle at 50% 50%, #b8ffe1, #2ecf9a);
+    top: 40%; left: 55%;
+    animation: float3 20s ease-in-out infinite alternate;
+  }
+  .bg-wrap span:nth-child(4) {
+    width: 22vmax; height: 22vmax;
+    background: radial-gradient(circle at 50% 50%, #ffe3a8, #ff9f43);
+    top: 15%; right: 25%;
+    animation: float4 16s ease-in-out infinite alternate;
+  }
+  @keyframes float1 { 0% { transform: translate(0,0) scale(1); } 100% { transform: translate(8vw, 6vh) scale(1.15); } }
+  @keyframes float2 { 0% { transform: translate(0,0) scale(1); } 100% { transform: translate(-10vw, -8vh) scale(1.2); } }
+  @keyframes float3 { 0% { transform: translate(0,0) scale(1); } 100% { transform: translate(-6vw, 10vh) scale(0.9); } }
+  @keyframes float4 { 0% { transform: translate(0,0) scale(1); } 100% { transform: translate(5vw, -6vh) scale(1.1); } }
+
+  /* ===== AUTO-FIT WRAPPER ===== */
+  .fit-scaler {
+    position: relative; z-index: 1;
+    width: 100%; height: 100%;
+    display: flex; align-items: center; justify-content: center;
+    padding: 1rem;
+  }
+
+  .page-container {
+    width: 100%; max-width: 900px; max-height: 100%;
+    background: var(--card);
+    border-radius: 24px;
+    box-shadow: 0 20px 40px -12px rgba(0,0,0,0.35);
+    padding: 1.2rem 1.4rem 1.4rem;
+    display: flex; flex-direction: column; align-items: center;
+    overflow: hidden;
+    animation: cardIn 0.45s var(--ease) both;
+    transform-origin: center center;
+  }
+  @keyframes cardIn {
+    from { opacity: 0; transform: translateY(12px) scale(0.995); }
+    to   { opacity: 1; transform: none; }
+  }
+
+  /* ===== top bar ===== */
+  .top-bar {
+    width: 100%; display: flex; flex-wrap: wrap;
+    align-items: center; justify-content: space-between;
+    gap: 0.6rem; margin-bottom: 0.7rem; padding-bottom: 0.7rem;
+    border-bottom: 1px solid #eef2f7;
+    animation: fadeUp 0.4s 0.05s var(--ease) both;
+    flex-shrink: 0;
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(6px); }
+    to   { opacity: 1; transform: none; }
+  }
+  .top-bar h1 { font-size: 1.25rem; font-weight: 600; color: var(--ink); letter-spacing: -0.02em; white-space: nowrap; }
+  .top-actions { display: flex; align-items: center; gap: 0.45rem; flex-wrap: wrap; }
+
+  /* ===== buttons ===== */
+  .btn {
+    background: #fff; border: 1px solid #cbd5e1;
+    padding: 0.5rem 1rem; border-radius: 50px;
+    font-size: 0.84rem; font-weight: 500; color: var(--ink);
+    cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+    transition: background 0.15s, border-color 0.15s, transform 0.12s var(--ease), box-shadow 0.15s;
+    white-space: nowrap; will-change: transform;
+  }
+  .btn:hover:not(:disabled) { background: #f8faff; border-color: #a0b3cc; transform: translateY(-1px); box-shadow: 0 6px 12px rgba(0,0,0,0.06); }
+  .btn:active:not(:disabled) { transform: scale(0.97); }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .btn.primary:hover:not(:disabled) { background: #2c3d52; }
+
+  /* ===== INVERT TOGGLE ===== */
+  .invert-toggle {
+    display: inline-flex; align-items: center; gap: 0.45rem;
+    background: #fff; border: 1px solid #cbd5e1;
+    padding: 0.35rem 0.75rem 0.35rem 0.85rem;
+    border-radius: 50px; font-size: 0.82rem; font-weight: 500;
+    color: var(--ink); cursor: pointer; user-select: none;
+    transition: background 0.15s, border-color 0.15s, transform 0.12s var(--ease);
+    will-change: transform;
+  }
+  .invert-toggle:hover { background: #f8faff; border-color: #a0b3cc; }
+  .invert-toggle:active { transform: scale(0.97); }
+  .invert-toggle.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .invert-toggle input { position: absolute; opacity: 0; pointer-events: none; }
+  .invert-toggle .switch {
+    position: relative; width: 26px; height: 15px;
+    background: #cbd5e1; border-radius: 20px;
+    transition: background 0.15s; flex-shrink: 0;
+  }
+  .invert-toggle .switch::after {
+    content: ''; position: absolute; top: 2px; left: 2px;
+    width: 11px; height: 11px; background: #fff; border-radius: 50%;
+    transition: transform 0.18s var(--ease);
+  }
+  .invert-toggle.on .switch { background: #6ee7a8; }
+  .invert-toggle.on .switch::after { transform: translateX(11px); }
+  .invert-toggle .icon { font-size: 0.9rem; }
+
+  /* ===== upload ===== */
+  .upload-zone {
+    width: 100%; max-width: 560px;
+    border: 2px dashed #b8c7da; border-radius: 14px;
+    padding: 1rem; text-align: center;
+    background: #f9fbff; cursor: pointer;
+    transition: border-color 0.15s, background 0.15s, transform 0.12s var(--ease);
+    margin-bottom: 0.8rem;
+    animation: fadeUp 0.4s 0.1s var(--ease) both;
+    will-change: transform; flex-shrink: 0;
+  }
+  .upload-zone:hover, .upload-zone.dragover {
+    border-color: #1e7e34; background: #f0f9f2; transform: translateY(-1px);
+  }
+  .upload-zone .icon { font-size: 1.6rem; margin-bottom: 0.15rem; }
+  .upload-zone .label { font-size: 0.88rem; color: #2f3e52; font-weight: 500; }
+  .upload-zone .hint { font-size: 0.75rem; color: #7a8ba3; margin-top: 0.15rem; }
+  .file-name { font-size: 0.8rem; color: #1e7e34; margin-top: 0.35rem; font-weight: 500; word-break: break-all; }
+
+  /* ===== status ===== */
+  .status {
+    width: 100%; max-width: 560px;
+    padding: 0.45rem 0.85rem; border-radius: 8px;
+    font-size: 0.8rem; margin-bottom: 0.6rem;
+    display: none; text-align: center;
+    animation: fadeUp 0.25s var(--ease); flex-shrink: 0;
+  }
+  .status.show { display: block; }
+  .status.info    { background: #e8f0fe; color: #1a3d7c; }
+  .status.success { background: #e8f8ec; color: #1e6b34; }
+  .status.error   { background: #fdecec; color: #a12626; }
+
+  /* ===== toolbar ===== */
+  .toolbar {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: center;
+    gap: 0.4rem; margin-bottom: 0.7rem;
+    background: #f4f8ff; padding: 0.4rem 0.9rem;
+    border-radius: 50px; border: 1px solid var(--line);
+    animation: fadeUp 0.4s 0.15s var(--ease) both;
+    flex-shrink: 0;
+  }
+  .toolbar label { font-size: 0.82rem; color: #2f3e52; font-weight: 500; }
+  .layout-btn {
+    background: #fff; border: 1px solid #cbd5e1;
+    padding: 0.35rem 0.75rem; border-radius: 40px;
+    font-size: 0.82rem; font-weight: 500; color: var(--ink);
+    cursor: pointer; transition: background 0.12s, border-color 0.12s, transform 0.1s var(--ease);
+    will-change: transform;
+  }
+  .layout-btn:hover { background: #eef4ff; border-color: #9db4d0; }
+  .layout-btn:active { transform: scale(0.96); }
+  .layout-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .toolbar-divider { width: 1px; height: 18px; background: #cbd5e1; margin: 0 0.2rem; }
+
+  /* ===== sheet area ===== */
+  .sheet-wrapper {
+    width: 100%; flex: 1 1 auto; min-height: 0;
+    display: flex; flex-direction: column; align-items: center;
+    gap: 1rem; overflow-y: auto; padding: 0.2rem;
+    scrollbar-width: thin; scrollbar-color: #cbd5e1 transparent;
+  }
+  .sheet-wrapper::-webkit-scrollbar { width: 6px; }
+  .sheet-wrapper::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+  .sheet-wrapper::-webkit-scrollbar-track { background: transparent; }
+
+  .sheet {
+    background: #fff;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.12);
+    border-radius: 10px; padding: 4px;
+    display: flex; flex-direction: column; gap: 3px;
+    width: 100%; max-width: min(620px, 100%);
+    aspect-ratio: 210 / 297;
+    border: 1px solid #cfd9e6;
+    contain: layout paint; overflow: hidden;
+    animation: sheetIn 0.35s var(--ease) both;
+    flex-shrink: 0;
+  }
+  @keyframes sheetIn {
+    from { opacity: 0; transform: translateY(10px) scale(0.99); }
+    to   { opacity: 1; transform: none; }
+  }
+
+  .slide {
+    flex: 1 1 0; min-height: 0;
+    background: #fff; border-radius: 3px;
+    border: 1px solid #cbd5e1; width: 100%;
+    position: relative; overflow: hidden;
+    display: flex; align-items: center; justify-content: center;
+    contain: layout paint; transition: border-color 0.15s;
+  }
+  .slide:hover { border-color: #a0b3cc; }
+  .slide::before {
+    content: attr(data-number);
+    position: absolute; top: 2px; left: 4px;
+    background: #ffffffdd; min-width: 15px; height: 15px;
+    padding: 0 3px; border-radius: 30px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.5rem; font-weight: 600; color: var(--ink);
+    border: 1px solid #d0d9e4; z-index: 2;
+  }
+  .slide canvas, .slide img.slide-media {
+    display: block; max-width: 96%; max-height: 96%;
+    width: auto; height: auto; object-fit: contain;
+    transform: translateZ(0); transition: filter 0.2s ease;
+  }
+  .inverted .slide canvas,
+  .inverted .slide img.slide-media {
+    filter: invert(1) hue-rotate(180deg);
+  }
+
+  .slide .placeholder {
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    padding: 0.2rem; text-align: center;
+    width: 96%; height: 96%; overflow: hidden;
+  }
+  .slide .placeholder .title {
+    font-weight: 600; color: #0f1a2b; margin-bottom: 2px;
+    line-height: 1.15; word-break: break-word; font-size: 0.72rem;
+  }
+  .slide .placeholder .text {
+    color: var(--muted); font-weight: 400; line-height: 1.2;
+    overflow: hidden;
+    display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2;
+    word-break: break-word; font-size: 0.58rem;
+  }
+
+  .empty-state {
+    font-size: 0.9rem; color: #8a9bb3; padding: 2rem 1rem;
+    text-align: center; width: 100%;
+    animation: fadeUp 0.4s 0.2s var(--ease) both;
+  }
+
+  /* ===== responsive ===== */
+  @media (max-width: 700px) {
+    .page-container { padding: 1rem 0.8rem 1rem; border-radius: 18px; }
+    .top-bar h1 { font-size: 1.05rem; }
+    .top-actions .btn { padding: 0.4rem 0.8rem; font-size: 0.78rem; }
+    .sheet { padding: 3px; gap: 2px; }
+    .toolbar { gap: 0.3rem; padding: 0.35rem 0.6rem; }
+    .layout-btn { padding: 0.28rem 0.6rem; font-size: 0.76rem; }
+    .upload-zone { padding: 0.8rem; }
+    .invert-toggle { padding: 0.3rem 0.6rem 0.3rem 0.7rem; font-size: 0.76rem; }
+    .invert-toggle .switch { width: 24px; height: 14px; }
+    .invert-toggle .switch::after { width: 10px; height: 10px; }
+    .invert-toggle.on .switch::after { transform: translateX(10px); }
+  }
+  @media (max-height: 700px) {
+    .upload-zone { padding: 0.6rem; }
+    .upload-zone .icon { font-size: 1.3rem; }
+    .upload-zone .label { font-size: 0.82rem; }
+    .upload-zone .hint { display: none; }
+    .page-container { padding: 0.9rem 1rem 1rem; }
+  }
+
+  /* ===== print ===== */
+  @media print {
+    html, body { overflow: visible; height: auto; }
+    body { background: #fff; display: block; }
+    .bg-wrap { display: none; }
+    .fit-scaler { padding: 0; height: auto; display: block; }
+    .page-container {
+      box-shadow: none; padding: 0; border-radius: 0;
+      max-width: 100%; max-height: none; overflow: visible;
+      transform: none !important; animation: none;
+    }
+    .top-bar, .upload-zone, .status, .toolbar, .empty-state { display: none !important; }
+    .sheet-wrapper { overflow: visible; gap: 0; padding: 0; }
+    .sheet {
+      box-shadow: none; border: 1px solid #aaa;
+      max-width: 100%; aspect-ratio: 210 / 297;
+      page-break-after: always; break-inside: avoid; margin-bottom: 0;
+      animation: none;
+    }
+    .sheet:last-child { page-break-after: auto; }
+    .slide { box-shadow: none; border: 1px solid #bbb; }
+    .inverted .slide canvas,
+    .inverted .slide img.slide-media {
+      filter: invert(1) hue-rotate(180deg);
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    @page { size: A4 portrait; margin: 0.4cm; }
+  }
+
+  /* ===== reduced motion ===== */
+  @media (prefers-reduced-motion: reduce) {
+    .bg-wrap span { animation: none !important; }
+    *, *::before, *::after {
+      animation-duration: 0.001ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.001ms !important;
+    }
+  }
+</style>
 </head>
 <body>
-    <div class="floating-elements">
-        <div style="width: 50px; height: 50px; top: 10%; left: 10%; animation-delay: 0s;"></div>
-        <div style="width: 30px; height: 30px; top: 50%; left: 80%; animation-delay: 2s;"></div>
-        <div style="width: 40px; height: 40px; top: 80%; left: 20%; animation-delay: 4s;"></div>
+
+<div class="bg-wrap" aria-hidden="true">
+  <span></span><span></span><span></span><span></span>
+</div>
+
+<div class="fit-scaler" id="fitScaler">
+  <div class="page-container" id="pageContainer">
+
+    <div class="top-bar">
+      <h1>Slides per page</h1>
+      <div class="top-actions">
+        <button class="btn primary" id="downloadPdfBtn" disabled>⬇ PDF</button>
+        <button class="btn" id="printBtn" disabled>🖨️ Print</button>
+      </div>
     </div>
-    <div class="container">
-        <h1 align="center">Pages Per Sheet PDF Tool</h1>
-        <p>Upload up to 50 PDFs (max 5GB total). Arrange pages per sheet, invert colors, and download outputs.</p>
-        <input type="file" id="fileInput" multiple accept=".pdf" onchange="checkFiles()">
-        <select id="pagesPerSheet">
-            <option value="4">4 Pages per Sheet (2x2)</option>
-            <option value="8">8 Pages per Sheet (2x4)</option>
-            <option value="12">12 Pages per Sheet (3x4)</option>
-            <option value="16">16 Pages per Sheet (4x4)</option>
-            <option value="20">20 Pages per Sheet (4x5)</option>
-            <option value="24">24 Pages per Sheet (4x6)</option>
-        </select>
-        <label><input type="checkbox" id="invertColors"> Invert Colors</label>
-        <button onclick="processPDFs()">Process PDFs</button>
-        <div id="progress">
-            <div id="progress-bar"></div>
-        </div>
-        <div id="output"></div>
+
+    <div class="upload-zone" id="uploadZone">
+      <div class="icon">📁</div>
+      <div class="label">Click to upload or drag &amp; drop</div>
+      <div class="hint">PDF or PPTX — processed in your browser</div>
+      <div class="file-name" id="fileName"></div>
     </div>
-    <script>
-        let processedPDFs = [];
+    <input type="file" id="fileInput" accept=".pdf,.pptx" style="display:none">
 
-        function checkFiles() {
-            const files = document.getElementById('fileInput').files;
-            let totalSize = 0;
-            for (let file of files) {
-                totalSize += file.size;
+    <div class="status" id="status"></div>
+
+    <div class="toolbar" id="toolbar">
+      <label>Per page:</label>
+      <button class="layout-btn active" data-count="2">2</button>
+      <button class="layout-btn" data-count="3">3</button>
+      <button class="layout-btn" data-count="4">4</button>
+      <button class="layout-btn" data-count="5">5</button>
+      <button class="layout-btn" data-count="6">6</button>
+      <span class="toolbar-divider"></span>
+      <label class="invert-toggle" id="invertToggle">
+        <span class="icon">◐</span>
+        <span>Invert</span>
+        <input type="checkbox" id="invertCheckbox">
+        <span class="switch"></span>
+      </label>
+    </div>
+
+    <div class="sheet-wrapper" id="sheetWrapper">
+      <div class="empty-state">Upload a PDF or PPTX to get started.</div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  // ---- element refs ----
+  const uploadZone     = document.getElementById('uploadZone');
+  const fileInput      = document.getElementById('fileInput');
+  const fileNameEl     = document.getElementById('fileName');
+  const statusEl       = document.getElementById('status');
+  const sheetWrapper   = document.getElementById('sheetWrapper');
+  const printBtn       = document.getElementById('printBtn');
+  const downloadPdfBtn = document.getElementById('downloadPdfBtn');
+  const layoutButtons  = document.querySelectorAll('.layout-btn');
+  const fitScaler      = document.getElementById('fitScaler');
+  const pageContainer  = document.getElementById('pageContainer');
+  const invertToggle   = document.getElementById('invertToggle');
+  const invertCheckbox = document.getElementById('invertCheckbox');
+
+  // ---- state ----
+  let allSlides = [];
+  let currentPerPage = 2;
+  let isWorking = false;
+  let invertOn = false;
+
+  const FILL = 0.96;
+
+  // ---- helpers ----
+  const setStatus = (msg, type) => {
+    if (!msg) { statusEl.className = 'status'; return; }
+    statusEl.textContent = msg;
+    statusEl.className = 'status show ' + (type || 'info');
+  };
+
+  const setWorking = (state) => {
+    isWorking = state;
+    uploadZone.style.pointerEvents = state ? 'none' : 'auto';
+    uploadZone.style.opacity = state ? 0.55 : 1;
+  };
+
+  const setDownloadsEnabled = (on) => {
+    downloadPdfBtn.disabled = !on;
+    printBtn.disabled = !on;
+  };
+
+  // ---- invert toggle ----
+  function applyInvert() {
+    invertOn = invertCheckbox.checked;
+    invertToggle.classList.toggle('on', invertOn);
+    sheetWrapper.classList.toggle('inverted', invertOn);
+  }
+  invertCheckbox.addEventListener('change', applyInvert);
+
+  // ---- auto-fit ----
+  function fitToScreen() {
+    pageContainer.style.transform = 'none';
+    pageContainer.style.width = '';
+    pageContainer.style.height = '';
+
+    const rect = fitScaler.getBoundingClientRect();
+    const availW = rect.width - 32;
+    const availH = rect.height - 32;
+    const cw = pageContainer.scrollWidth;
+    const ch = pageContainer.scrollHeight;
+    if (cw === 0 || ch === 0) return;
+
+    let scale = Math.min(availW / cw, availH / ch, 1);
+    scale = Math.max(scale, 0.55);
+
+    pageContainer.style.transform = `scale(${scale})`;
+    pageContainer.style.width = (100 / scale) + '%';
+    pageContainer.style.maxWidth = 'none';
+  }
+
+  const debounce = (fn, ms) => {
+    let t;
+    return () => { clearTimeout(t); t = setTimeout(fn, ms); };
+  };
+  const onResize = debounce(fitToScreen, 120);
+  window.addEventListener('resize', onResize);
+  window.addEventListener('orientationchange', onResize);
+
+  // ---- upload ----
+  uploadZone.addEventListener('click', () => fileInput.click());
+  uploadZone.addEventListener('dragover', (e) => { e.preventDefault(); uploadZone.classList.add('dragover'); });
+  uploadZone.addEventListener('dragleave', () => uploadZone.classList.remove('dragover'));
+  uploadZone.addEventListener('drop', (e) => {
+    e.preventDefault(); uploadZone.classList.remove('dragover');
+    if (e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]);
+  });
+  fileInput.addEventListener('change', (e) => {
+    if (e.target.files[0]) handleFile(e.target.files[0]);
+    fileInput.value = '';
+  });
+
+  async function handleFile(file) {
+    if (isWorking) return;
+    const name = file.name.toLowerCase();
+    if (!name.endsWith('.pdf') && !name.endsWith('.pptx')) {
+      setStatus('Please upload a .pdf or .pptx file.', 'error');
+      return;
+    }
+
+    fileNameEl.textContent = '📄 ' + file.name;
+    setWorking(true);
+    setStatus('Reading file…', 'info');
+    setDownloadsEnabled(false);
+
+    try {
+      allSlides = [];
+      sheetWrapper.innerHTML = '';
+
+      const slides = name.endsWith('.pdf')
+        ? await convertPDF(file)
+        : await convertPPTX(file);
+
+      if (!slides || slides.length === 0) {
+        setStatus('No slides found in the file.', 'error');
+        setWorking(false);
+        return;
+      }
+
+      allSlides = slides;
+      renderSheets();
+      setDownloadsEnabled(true);
+      setStatus('✅ Loaded ' + slides.length + ' slides.', 'success');
+      fitToScreen();
+    } catch (err) {
+      console.error(err);
+      setStatus('Error: ' + (err.message || err), 'error');
+    } finally {
+      setWorking(false);
+    }
+  }
+
+  // ---- PDF conversion ----
+  async function convertPDF(file) {
+    const arrayBuffer = await file.arrayBuffer();
+    const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+    const total = pdf.numPages;
+    const slides = [];
+
+    for (let i = 1; i <= total; i++) {
+      setStatus('Rendering slide ' + i + ' of ' + total + '…', 'info');
+      const page = await pdf.getPage(i);
+      const viewport = page.getViewport({ scale: 2.2 });
+      const canvas = document.createElement('canvas');
+      canvas.width = viewport.width;
+      canvas.height = viewport.height;
+      await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
+      slides.push({ canvas });
+      await new Promise(r => setTimeout(r, 0));
+    }
+    return slides;
+  }
+
+  // ---- PPTX conversion ----
+  async function convertPPTX(file) {
+    const zip = await JSZip.loadAsync(file);
+    const slideFiles = Object.keys(zip.files)
+      .filter(p => /^ppt\/slides\/slide\d+\.xml$/.test(p))
+      .sort((a, b) => {
+        const na = parseInt(a.match(/slide(\d+)\.xml/)[1], 10);
+        const nb = parseInt(b.match(/slide(\d+)\.xml/)[1], 10);
+        return na - nb;
+      });
+
+    if (slideFiles.length === 0) throw new Error('No slides found in PPTX.');
+
+    setStatus('Found ' + slideFiles.length + ' slides — extracting…', 'info');
+    const slides = [];
+    const parser = new DOMParser();
+
+    for (let i = 0; i < slideFiles.length; i++) {
+      const xmlStr = await zip.file(slideFiles[i]).async('string');
+      const doc = parser.parseFromString(xmlStr, 'application/xml');
+      const textNodes = doc.getElementsByTagName('a:t');
+      const lines = [];
+      for (let n = 0; n < textNodes.length; n++) {
+        const t = textNodes[n].textContent.trim();
+        if (t) lines.push(t);
+      }
+
+      let imgDataUrl = null;
+      try {
+        const relsPath = 'ppt/slides/_rels/slide' + (i + 1) + '.xml.rels';
+        const relsFile = zip.file(relsPath);
+        if (relsFile) {
+          const relsDoc = parser.parseFromString(await relsFile.async('string'), 'application/xml');
+          const rels = relsDoc.getElementsByTagName('Relationship');
+          for (let r = 0; r < rels.length; r++) {
+            const target = rels[r].getAttribute('Target');
+            if (target && /media\//.test(target)) {
+              const mediaPath = 'ppt/' + target.replace(/^\.\.\//, '');
+              const mediaFile = zip.file(mediaPath);
+              if (mediaFile) {
+                const blob = await mediaFile.async('blob');
+                const mime = target.endsWith('.png') ? 'image/png' :
+                             (target.endsWith('.jpg') || target.endsWith('.jpeg')) ? 'image/jpeg' :
+                             target.endsWith('.gif') ? 'image/gif' : 'image/png';
+                imgDataUrl = await blobToDataURL(new Blob([blob], { type: mime }));
+                break;
+              }
             }
-            if (files.length > 50 || totalSize > 5 * 1024 * 1024 * 1024) {
-                alert('Max 50 files and 5GB total.');
-                document.getElementById('fileInput').value = '';
-            }
+          }
+        }
+      } catch (e) { /* ignore */ }
+
+      slides.push({
+        placeholder: {
+          title: lines[0] || ('Slide ' + (i + 1)),
+          text: lines.slice(1).join(' · ') || '',
+          imgDataUrl
+        }
+      });
+      await new Promise(r => setTimeout(r, 0));
+    }
+    return slides;
+  }
+
+  function blobToDataURL(blob) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = reject;
+      reader.readAsDataURL(blob);
+    });
+  }
+
+  // ---- render ----
+  function renderSheets() {
+    sheetWrapper.innerHTML = '';
+    if (allSlides.length === 0) return;
+
+    const perPage = currentPerPage;
+    const totalPages = Math.ceil(allSlides.length / perPage);
+    const frag = document.createDocumentFragment();
+
+    for (let p = 0; p < totalPages; p++) {
+      const sheet = document.createElement('div');
+      sheet.className = 'sheet';
+      sheet.style.animationDelay = (p * 0.04) + 's';
+
+      const start = p * perPage;
+      const end = Math.min(start + perPage, allSlides.length);
+
+      for (let i = start; i < end; i++) {
+        const slideData = allSlides[i];
+        const slideDiv = document.createElement('div');
+        slideDiv.className = 'slide';
+        slideDiv.dataset.number = i + 1;
+
+        if (slideData.canvas) {
+          const c = document.createElement('canvas');
+          c.width = slideData.canvas.width;
+          c.height = slideData.canvas.height;
+          c.getContext('2d').drawImage(slideData.canvas, 0, 0);
+          slideDiv.appendChild(c);
+        } else if (slideData.placeholder) {
+          const ph = slideData.placeholder;
+          const wrap = document.createElement('div');
+          wrap.className = 'placeholder';
+
+          if (ph.imgDataUrl) {
+            const img = document.createElement('img');
+            img.src = ph.imgDataUrl;
+            img.className = 'slide-media';
+            img.style.maxWidth = '70%';
+            img.style.maxHeight = '55%';
+            img.style.objectFit = 'contain';
+            img.style.marginBottom = '4px';
+            wrap.appendChild(img);
+          }
+
+          const title = document.createElement('div');
+          title.className = 'title';
+          title.textContent = ph.title || ('Slide ' + (i + 1));
+          wrap.appendChild(title);
+
+          if (ph.text) {
+            const text = document.createElement('div');
+            text.className = 'text';
+            text.textContent = ph.text;
+            wrap.appendChild(text);
+          }
+          slideDiv.appendChild(wrap);
         }
 
-        async function processPDFs() {
-            const files = document.getElementById('fileInput').files;
-            if (!files.length) return alert('Select PDFs first.');
-            const pagesPerSheet = parseInt(document.getElementById('pagesPerSheet').value);
-            const invert = document.getElementById('invertColors').checked;
-            processedPDFs = [];
-            const progress = document.getElementById('progress');
-            const progressBar = document.getElementById('progress-bar');
-            progress.style.display = 'block';
-            progressBar.style.width = '0%';
+        sheet.appendChild(slideDiv);
+      }
+      frag.appendChild(sheet);
+    }
 
-            for (let i = 0; i < files.length; i++) {
-                const file = files[i];
-                try {
-                    const arrayBuffer = await file.arrayBuffer();
-                    const pdfDoc = await PDFLib.PDFDocument.load(arrayBuffer);
-                    const newPdf = await PDFLib.PDFDocument.create();
-                    const pageWidth = pdfDoc.getPage(0).getWidth();
-                    const pageHeight = pdfDoc.getPage(0).getHeight();
-                    const cols = Math.ceil(Math.sqrt(pagesPerSheet));
-                    const rows = Math.ceil(pagesPerSheet / cols);
-                    const cellWidth = pageWidth / cols;
-                    const cellHeight = pageHeight / rows;
+    sheetWrapper.appendChild(frag);
 
-                    for (let j = 0; j < pdfDoc.getPageCount(); j += pagesPerSheet) {
-                        const page = newPdf.addPage([pageWidth, pageHeight]);
-                        for (let k = 0; k < pagesPerSheet && j + k < pdfDoc.getPageCount(); k++) {
-                            const origPage = pdfDoc.getPage(j + k);
-                            const x = (k % cols) * cellWidth;
-                            const y = pageHeight - ((Math.floor(k / cols) + 1) * cellHeight);
-                            const embeddedPage = await newPdf.embedPage(origPage);
-                            page.drawPage(embeddedPage, {
-                                x, y,
-                                width: cellWidth,
-                                height: cellHeight
-                            });
-                        }
-                    }
+    // re-apply invert if it was on
+    if (invertOn) sheetWrapper.classList.add('inverted');
 
-                    if (invert) {
-                        // Basic color inversion (simplified)
-                        const pages = newPdf.getPages();
-                        for (let page of pages) {
-                            // This is a placeholder; full inversion requires more complex ops
-                            // For simplicity, we skip advanced inversion here
-                        }
-                    }
+    fitToScreen();
+  }
 
-                    const pdfBytes = await newPdf.save();
-                    processedPDFs.push({ name: file.name.replace('.pdf', '_arranged.pdf'), data: pdfBytes });
-                } catch (e) {
-                    console.error(e);
-                    alert(`Error processing ${file.name}`);
-                }
-                progressBar.style.width = `${((i + 1) / files.length) * 100}%`;
-            }
-            progress.style.display = 'none';
-            showOutput();
+  // ---- layout switch ----
+  layoutButtons.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const count = Number(btn.dataset.count);
+      if (count === currentPerPage) return;
+      currentPerPage = count;
+      layoutButtons.forEach(b => b.classList.toggle('active', Number(b.dataset.count) === count));
+      if (allSlides.length > 0) renderSheets();
+    });
+  });
+
+  // ---- PDF download ----
+  async function downloadPDF() {
+    if (allSlides.length === 0) return;
+    setStatus('Preparing PDF…', 'info');
+
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+
+    const pageW = 210, pageH = 297;
+    const margin = 3;
+    const usableW = pageW - margin * 2;
+    const usableH = pageH - margin * 2;
+    const gap = 2;
+
+    const perPage = currentPerPage;
+    const totalPages = Math.ceil(allSlides.length / perPage);
+
+    for (let p = 0; p < totalPages; p++) {
+      if (p > 0) doc.addPage();
+      const start = p * perPage;
+      const end = Math.min(start + perPage, allSlides.length);
+
+      const cellH = (usableH - gap * (end - start - 1)) / (end - start);
+      const slideH = cellH * FILL;
+      const slideW = usableW * FILL;
+      let y = margin + (cellH - slideH) / 2;
+
+      for (let i = start; i < end; i++) {
+        const s = allSlides[i];
+        const x = margin + (usableW - slideW) / 2;
+
+        if (s.canvas) {
+          // If invert is ON, produce an inverted copy of the canvas for the PDF
+          let sourceCanvas = s.canvas;
+          if (invertOn) {
+            sourceCanvas = document.createElement('canvas');
+            sourceCanvas.width = s.canvas.width;
+            sourceCanvas.height = s.canvas.height;
+            const ctx = sourceCanvas.getContext('2d');
+            ctx.filter = 'invert(1) hue-rotate(180deg)';
+            ctx.drawImage(s.canvas, 0, 0);
+            ctx.filter = 'none';
+          }
+
+          const cw = sourceCanvas.width;
+          const ch = sourceCanvas.height;
+          const ratio = Math.min(slideW / cw, slideH / ch);
+          const dw = cw * ratio;
+          const dh = ch * ratio;
+          const dx = x + (slideW - dw) / 2;
+          const dy = y + (slideH - dh) / 2;
+          const dataUrl = sourceCanvas.toDataURL('image/jpeg', 0.82);
+          doc.addImage(dataUrl, 'JPEG', dx, dy, dw, dh);
+        } else {
+          doc.setFontSize(10);
+          doc.text(s.placeholder.title || ('Slide ' + (i + 1)), x + slideW / 2, y + slideH / 2, { align: 'center' });
+          if (s.placeholder.text) {
+            doc.setFontSize(8);
+            doc.text(s.placeholder.text, x + slideW / 2, y + slideH / 2 + 6, { align: 'center' });
+          }
         }
+        y += cellH + gap;
+      }
+    }
 
-        function showOutput() {
-            const output = document.getElementById('output');
-            output.innerHTML = '<h2>Processed PDFs</h2>';
-            if (processedPDFs.length) {
-                output.innerHTML += '<button onclick="downloadAll()">Download All (ZIP)</button> <button onclick="printFirst()">Print First PDF</button>';
-            }
-        }
+    doc.save('slides-per-page.pdf');
+    setStatus('✅ PDF downloaded.', 'success');
+  }
 
-        function downloadAll() {
-            const zip = new JSZip();
-            processedPDFs.forEach(pdf => zip.file(pdf.name, pdf.data));
-            zip.generateAsync({ type: 'blob' }).then(blob => {
-                const url = URL.createObjectURL(blob);
-                const a = document.createElement('a');
-                a.href = url;
-                a.download = 'arranged_pdfs.zip';
-                a.click();
-                URL.revokeObjectURL(url);
-            });
-        }
+  // ---- wire up print & download ----
+  printBtn.addEventListener('click', () => { if (allSlides.length) window.print(); });
+  downloadPdfBtn.addEventListener('click', downloadPDF);
 
-        function printFirst() {
-            if (!processedPDFs.length) return;
-            const blob = new Blob([processedPDFs[0].data], { type: 'application/pdf' });
-            const url = URL.createObjectURL(blob);
-            const iframe = document.createElement('iframe');
-            iframe.src = url;
-            iframe.style.display = 'none';
-            document.body.appendChild(iframe);
-            iframe.onload = () => {
-                iframe.contentWindow.print();
-                document.body.removeChild(iframe);
-                URL.revokeObjectURL(url);
-            };
-        }
-    </script>
+  // ---- init ----
+  sheetWrapper.innerHTML = '<div class="empty-state">Upload a PDF or PPTX to get started.</div>';
+
+  // wait for deferred libs then fit
+  window.addEventListener('load', () => {
+    if (window.pdfjsLib) {
+      pdfjsLib.GlobalWorkerOptions.workerSrc =
+        'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    }
+    fitToScreen();
+    setTimeout(fitToScreen, 200);
+    setTimeout(fitToScreen, 600);
+  });
+})();
+</script>
 </body>
 </html>
