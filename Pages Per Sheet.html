@@ -216,21 +216,34 @@
   .sheet-wrapper::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
   .sheet-wrapper::-webkit-scrollbar-track { background: transparent; }
 
+  /* Sheet with page-number footer */
   .sheet {
     background: #fff;
     box-shadow: 0 6px 18px rgba(0,0,0,0.12);
-    border-radius: 10px; padding: 4px;
-    display: flex; flex-direction: column; gap: 3px;
+    border-radius: 10px;
+    padding: 4px 4px 0;
+    display: flex; flex-direction: column;
+    gap: 3px;
     width: 100%; max-width: min(620px, 100%);
     aspect-ratio: 210 / 297;
     border: 1px solid #cfd9e6;
     contain: layout paint; overflow: hidden;
     animation: sheetIn 0.35s var(--ease) both;
     flex-shrink: 0;
+    position: relative;
   }
   @keyframes sheetIn {
     from { opacity: 0; transform: translateY(10px) scale(0.99); }
     to   { opacity: 1; transform: none; }
+  }
+
+  .slides-stack {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    overflow: hidden;
   }
 
   .slide {
@@ -278,6 +291,22 @@
     word-break: break-word; font-size: 0.58rem;
   }
 
+  /* ===== PAGE NUMBER FOOTER ===== */
+  .page-footer {
+    flex-shrink: 0;
+    height: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.6rem;
+    font-weight: 500;
+    color: #5a6e85;
+    letter-spacing: 0.04em;
+    border-top: 1px solid #eef2f7;
+    margin-top: 1px;
+  }
+  .inverted .page-footer { color: #a8b8cc; border-top-color: #2a3648; }
+
   .empty-state {
     font-size: 0.9rem; color: #8a9bb3; padding: 2rem 1rem;
     text-align: center; width: 100%;
@@ -289,7 +318,8 @@
     .page-container { padding: 1rem 0.8rem 1rem; border-radius: 18px; }
     .top-bar h1 { font-size: 1.05rem; }
     .top-actions .btn { padding: 0.4rem 0.8rem; font-size: 0.78rem; }
-    .sheet { padding: 3px; gap: 2px; }
+    .sheet { padding: 3px 3px 0; }
+    .page-footer { height: 14px; font-size: 0.55rem; }
     .toolbar { gap: 0.3rem; padding: 0.35rem 0.6rem; }
     .layout-btn { padding: 0.28rem 0.6rem; font-size: 0.76rem; }
     .upload-zone { padding: 0.8rem; }
@@ -398,7 +428,6 @@
 
 <script>
 (function () {
-  // ---- element refs ----
   const uploadZone     = document.getElementById('uploadZone');
   const fileInput      = document.getElementById('fileInput');
   const fileNameEl     = document.getElementById('fileName');
@@ -412,15 +441,18 @@
   const invertToggle   = document.getElementById('invertToggle');
   const invertCheckbox = document.getElementById('invertCheckbox');
 
-  // ---- state ----
   let allSlides = [];
   let currentPerPage = 2;
   let isWorking = false;
   let invertOn = false;
 
-  const FILL = 0.96;
+  // Base name of the uploaded file (without extension) — used for download filename
+  let baseFileName = 'slides';
 
-  // ---- helpers ----
+  const FILL = 0.96;
+  const FOOTER_HEIGHT_MM = 8;
+  const DOWNLOAD_SUFFIX = '_RAKIBUL IT';
+
   const setStatus = (msg, type) => {
     if (!msg) { statusEl.className = 'status'; return; }
     statusEl.textContent = msg;
@@ -438,7 +470,17 @@
     printBtn.disabled = !on;
   };
 
-  // ---- invert toggle ----
+  // Build download filename from uploaded file's base name + suffix + .pdf
+  function buildDownloadName() {
+    // sanitize: remove path, keep base
+    let base = baseFileName;
+    // trim trailing dots/spaces
+    base = base.replace(/[. ]+$/, '');
+    if (!base) base = 'slides';
+    return base + DOWNLOAD_SUFFIX + '.pdf';
+  }
+
+  /* ===== INVERT ===== */
   function applyInvert() {
     invertOn = invertCheckbox.checked;
     invertToggle.classList.toggle('on', invertOn);
@@ -446,7 +488,7 @@
   }
   invertCheckbox.addEventListener('change', applyInvert);
 
-  // ---- auto-fit ----
+  /* ===== AUTO-FIT ===== */
   function fitToScreen() {
     pageContainer.style.transform = 'none';
     pageContainer.style.width = '';
@@ -475,7 +517,7 @@
   window.addEventListener('resize', onResize);
   window.addEventListener('orientationchange', onResize);
 
-  // ---- upload ----
+  /* ===== UPLOAD ===== */
   uploadZone.addEventListener('click', () => fileInput.click());
   uploadZone.addEventListener('dragover', (e) => { e.preventDefault(); uploadZone.classList.add('dragover'); });
   uploadZone.addEventListener('dragleave', () => uploadZone.classList.remove('dragover'));
@@ -495,6 +537,10 @@
       setStatus('Please upload a .pdf or .pptx file.', 'error');
       return;
     }
+
+    // derive base filename (without extension)
+    const dot = file.name.lastIndexOf('.');
+    baseFileName = dot > 0 ? file.name.slice(0, dot) : file.name;
 
     fileNameEl.textContent = '📄 ' + file.name;
     setWorking(true);
@@ -528,7 +574,7 @@
     }
   }
 
-  // ---- PDF conversion ----
+  /* ===== PDF CONVERSION ===== */
   async function convertPDF(file) {
     const arrayBuffer = await file.arrayBuffer();
     const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
@@ -549,7 +595,7 @@
     return slides;
   }
 
-  // ---- PPTX conversion ----
+  /* ===== PPTX CONVERSION ===== */
   async function convertPPTX(file) {
     const zip = await JSZip.loadAsync(file);
     const slideFiles = Object.keys(zip.files)
@@ -622,7 +668,7 @@
     });
   }
 
-  // ---- render ----
+  /* ===== RENDER ===== */
   function renderSheets() {
     sheetWrapper.innerHTML = '';
     if (allSlides.length === 0) return;
@@ -635,6 +681,9 @@
       const sheet = document.createElement('div');
       sheet.className = 'sheet';
       sheet.style.animationDelay = (p * 0.04) + 's';
+
+      const stack = document.createElement('div');
+      stack.className = 'slides-stack';
 
       const start = p * perPage;
       const end = Math.min(start + perPage, allSlides.length);
@@ -681,20 +730,26 @@
           slideDiv.appendChild(wrap);
         }
 
-        sheet.appendChild(slideDiv);
+        stack.appendChild(slideDiv);
       }
+      sheet.appendChild(stack);
+
+      const footer = document.createElement('div');
+      footer.className = 'page-footer';
+      footer.textContent = 'Page ' + (p + 1) + ' of ' + totalPages;
+      sheet.appendChild(footer);
+
       frag.appendChild(sheet);
     }
 
     sheetWrapper.appendChild(frag);
 
-    // re-apply invert if it was on
     if (invertOn) sheetWrapper.classList.add('inverted');
 
     fitToScreen();
   }
 
-  // ---- layout switch ----
+  /* ===== LAYOUT SWITCH ===== */
   layoutButtons.forEach(btn => {
     btn.addEventListener('click', () => {
       const count = Number(btn.dataset.count);
@@ -705,7 +760,7 @@
     });
   });
 
-  // ---- PDF download ----
+  /* ===== PDF DOWNLOAD (filename from upload + suffix) ===== */
   async function downloadPDF() {
     if (allSlides.length === 0) return;
     setStatus('Preparing PDF…', 'info');
@@ -716,7 +771,7 @@
     const pageW = 210, pageH = 297;
     const margin = 3;
     const usableW = pageW - margin * 2;
-    const usableH = pageH - margin * 2;
+    const usableH = pageH - margin * 2 - FOOTER_HEIGHT_MM;
     const gap = 2;
 
     const perPage = currentPerPage;
@@ -737,7 +792,6 @@
         const x = margin + (usableW - slideW) / 2;
 
         if (s.canvas) {
-          // If invert is ON, produce an inverted copy of the canvas for the PDF
           let sourceCanvas = s.canvas;
           if (invertOn) {
             sourceCanvas = document.createElement('canvas');
@@ -768,20 +822,31 @@
         }
         y += cellH + gap;
       }
+
+      // page number
+      doc.setFontSize(8);
+      doc.setTextColor(90, 110, 133);
+      doc.text(
+        'Page ' + (p + 1) + ' of ' + totalPages,
+        pageW / 2,
+        pageH - margin - 2,
+        { align: 'center' }
+      );
+      doc.setTextColor(0, 0, 0);
     }
 
-    doc.save('slides-per-page.pdf');
-    setStatus('✅ PDF downloaded.', 'success');
+    // === DOWNLOAD WITH CUSTOM FILENAME ===
+    const downloadName = buildDownloadName();
+    doc.save(downloadName);
+    setStatus('✅ Downloaded: ' + downloadName, 'success');
   }
 
-  // ---- wire up print & download ----
+  /* ===== WIRE UP ===== */
   printBtn.addEventListener('click', () => { if (allSlides.length) window.print(); });
   downloadPdfBtn.addEventListener('click', downloadPDF);
 
-  // ---- init ----
   sheetWrapper.innerHTML = '<div class="empty-state">Upload a PDF or PPTX to get started.</div>';
 
-  // wait for deferred libs then fit
   window.addEventListener('load', () => {
     if (window.pdfjsLib) {
       pdfjsLib.GlobalWorkerOptions.workerSrc =
