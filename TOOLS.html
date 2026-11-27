@@ -263,74 +263,47 @@
         /* Tool-specific colors */
         .invert-card { border-color: #9C27B0; }
         .invert-card .tool-icon { background: linear-gradient(135deg, #9C27B0, #7B1FA2); }
-        .invert-card .tool-btn { 
-            background: #9C27B0; 
-            color: white; 
-            border-color: #9C27B0;
-        }
+        .invert-card .tool-btn { background: #9C27B0; color: white; border-color: #9C27B0; }
         .invert-card .tool-btn:hover { background: #7B1FA2; }
 
         .merge-card { border-color: #2196F3; }
         .merge-card .tool-icon { background: linear-gradient(135deg, #2196F3, #0D47A1); }
-        .merge-card .tool-btn { 
-            background: #2196F3; 
-            color: white; 
-            border-color: #2196F3;
-        }
+        .merge-card .tool-btn { background: #2196F3; color: white; border-color: #2196F3; }
         .merge-card .tool-btn:hover { background: #0D47A1; }
 
         .split-card { border-color: #F44336; }
         .split-card .tool-icon { background: linear-gradient(135deg, #F44336, #B71C1C); }
-        .split-card .tool-btn { 
-            background: #F44336; 
-            color: white; 
-            border-color: #F44336;
-        }
+        .split-card .tool-btn { background: #F44336; color: white; border-color: #F44336; }
         .split-card .tool-btn:hover { background: #B71C1C; }
 
         .compress-card { border-color: #4CAF50; }
         .compress-card .tool-icon { background: linear-gradient(135deg, #4CAF50, #1B5E20); }
-        .compress-card .tool-btn { 
-            background: #4CAF50; 
-            color: white; 
-            border-color: #4CAF50;
-        }
+        .compress-card .tool-btn { background: #4CAF50; color: white; border-color: #4CAF50; }
         .compress-card .tool-btn:hover { background: #1B5E20; }
 
         .convert-card { border-color: #FF9800; }
         .convert-card .tool-icon { background: linear-gradient(135deg, #FF9800, #E65100); }
-        .convert-card .tool-btn { 
-            background: #FF9800; 
-            color: white; 
-            border-color: #FF9800;
-        }
+        .convert-card .tool-btn { background: #FF9800; color: white; border-color: #FF9800; }
         .convert-card .tool-btn:hover { background: #E65100; }
 
         .rotate-card { border-color: #673AB7; }
         .rotate-card .tool-icon { background: linear-gradient(135deg, #673AB7, #311B92); }
-        .rotate-card .tool-btn { 
-            background: #673AB7; 
-            color: white; 
-            border-color: #673AB7;
-        }
+        .rotate-card .tool-btn { background: #673AB7; color: white; border-color: #673AB7; }
         .rotate-card .tool-btn:hover { background: #311B92; }
 
         .unlock-card { border-color: #009688; }
         .unlock-card .tool-icon { background: linear-gradient(135deg, #009688, #004D40); }
-        .unlock-card .tool-btn { 
-            background: #009688; 
-            color: white; 
-            border-color: #009688;
-        }
+        .unlock-card .tool-btn { background: #009688; color: white; border-color: #009688; }
         .unlock-card .tool-btn:hover { background: #004D40; }
+
+        .pages-card { border-color: #3F51B5; }
+        .pages-card .tool-icon { background: linear-gradient(135deg, #3F51B5, #1A237E); }
+        .pages-card .tool-btn { background: #3F51B5; color: white; border-color: #3F51B5; }
+        .pages-card .tool-btn:hover { background: #1A237E; }
 
         .watermark-card { border-color: #FF5722; }
         .watermark-card .tool-icon { background: linear-gradient(135deg, #FF5722, #BF360C); }
-        .watermark-card .tool-btn { 
-            background: #FF5722; 
-            color: white; 
-            border-color: #FF5722;
-        }
+        .watermark-card .tool-btn { background: #FF5722; color: white; border-color: #FF5722; }
         .watermark-card .tool-btn:hover { background: #BF360C; }
 
         /* How it works */
@@ -407,13 +380,8 @@
             border-radius: 2px;
         }
 
-        .footer-column ul {
-            list-style: none;
-        }
-
-        .footer-column ul li {
-            margin-bottom: 0.8rem;
-        }
+        .footer-column ul { list-style: none; }
+        .footer-column ul li { margin-bottom: 0.8rem; }
 
         .footer-column a {
             color: #B0BEC5;
@@ -436,34 +404,15 @@
 
         /* Responsive */
         @media (max-width: 992px) {
-            .hero h1 {
-                font-size: 2.5rem;
-            }
-            
-            .header-content {
-                flex-direction: column;
-                gap: 1.5rem;
-            }
-            
-            nav ul {
-                flex-wrap: wrap;
-                justify-content: center;
-            }
+            .hero h1 { font-size: 2.5rem; }
+            .header-content { flex-direction: column; gap: 1.5rem; }
+            nav ul { flex-wrap: wrap; justify-content: center; }
         }
 
         @media (max-width: 768px) {
-            .hero h1 {
-                font-size: 2rem;
-            }
-            
-            .tools-grid {
-                grid-template-columns: 1fr;
-            }
-            
-            .steps {
-                flex-direction: column;
-                align-items: center;
-            }
+            .hero h1 { font-size: 2rem; }
+            .tools-grid { grid-template-columns: 1fr; }
+            .steps { flex-direction: column; align-items: center; }
         }
 
         /* Alert for external links */
@@ -491,9 +440,7 @@
             to { transform: translateX(0); opacity: 1; }
         }
 
-        .link-alert p {
-            margin-bottom: 0.5rem;
-        }
+        .link-alert p { margin-bottom: 0.5rem; }
 
         .link-alert button {
             background: var(--primary);
@@ -520,7 +467,7 @@
                 <i class="fas fa-file-pdf"></i>
                 <div>
                     <div>RAKIBUL PDF Toolkit</div>
-                    <div class="tagline">8 Tools • 100% Free • No Registration</div>
+                    <div class="tagline">9 Tools • 100% Free • No Registration</div>
                 </div>
             </div>
             <nav>
@@ -528,7 +475,7 @@
                     <li><a href="#tools">Tools</a></li>
                     <li><a href="#features">Features</a></li>
                     <li><a href="#how-it-works">How It Works</a></li>
-                    <li><a href="CONTACT.html" target="-blank">Contact</a></li>
+                    <li><a href="CONTACT.html" target="_blank">Contact</a></li>
                 </ul>
             </nav>
         </div>
@@ -538,7 +485,7 @@
     <section class="hero">
         <div class="container">
             <h1>Free Online PDF Tools</h1>
-            <p>Invert, merge, split, compress, convert, rotate, unlock and watermark PDFs with just a few clicks. No installation needed.</p>
+            <p>Invert, merge, split, compress, convert, rotate, unlock, pages-per-sheet and watermark PDFs with just a few clicks. No installation needed.</p>
         </div>
     </section>
 
@@ -548,33 +495,22 @@
             <h2 class="section-title">Why Choose PDF Toolkit?</h2>
             <div class="features-grid">
                 <div class="feature-card" style="border-top-color: #5E35B1;">
-                    <div class="feature-icon" style="background: #5E35B1;">
-                        <i class="fas fa-shield-alt"></i>
-                    </div>
+                    <div class="feature-icon" style="background: #5E35B1;"><i class="fas fa-shield-alt"></i></div>
                     <h3>Secure & Private</h3>
                     <p>Your files are never stored on our servers. All processing happens securely in your browser.</p>
                 </div>
-                
                 <div class="feature-card" style="border-top-color: #00ACC1;">
-                    <div class="feature-icon" style="background: #00ACC1;">
-                        <i class="fas fa-bolt"></i>
-                    </div>
+                    <div class="feature-icon" style="background: #00ACC1;"><i class="fas fa-bolt"></i></div>
                     <h3>Fast Processing</h3>
                     <p>Process your PDF files in seconds with our optimized tools and cloud technology.</p>
                 </div>
-                
                 <div class="feature-card" style="border-top-color: #43A047;">
-                    <div class="feature-icon" style="background: #43A047;">
-                        <i class="fas fa-infinity"></i>
-                    </div>
+                    <div class="feature-icon" style="background: #43A047;"><i class="fas fa-infinity"></i></div>
                     <h3>Unlimited Use</h3>
                     <p>No limits on file size or number of files. Use our tools as much as you need.</p>
                 </div>
-                
                 <div class="feature-card" style="border-top-color: #FF7043;">
-                    <div class="feature-icon" style="background: #FF7043;">
-                        <i class="fas fa-laptop"></i>
-                    </div>
+                    <div class="feature-icon" style="background: #FF7043;"><i class="fas fa-laptop"></i></div>
                     <h3>No Installation</h3>
                     <p>All tools work directly in your browser. No software downloads or installations required.</p>
                 </div>
@@ -588,117 +524,75 @@
         <p style="text-align: center; margin-bottom: 3rem; color: var(--gray); max-width: 800px; margin-left: auto; margin-right: auto;">
             Click any button below to use that specific PDF tool. Each tool opens in a new tab for your convenience.
         </p>
-        
+
         <div class="tools-grid">
-            <!-- Invert PDF -->
             <div class="tool-card invert-card">
-                <div class="tool-icon">
-                    <i class="fas fa-adjust"></i>
-                </div>
+                <div class="tool-icon"><i class="fas fa-adjust"></i></div>
                 <h3>Invert PDF</h3>
                 <p>Change PDF colors to dark mode for better reading in low light conditions.</p>
-                <a href="INVERT PDF.html" target="_blank" class="tool-btn" onclick="showLinkAlert()">
-                    <i class="fas fa-external-link-alt"></i> Invert PDF
-                </a>
+                <a href="INVERT PDF.html" target="_blank" class="tool-btn"><i class="fas fa-external-link-alt"></i> Invert PDF</a>
             </div>
-            
-            <!-- Merge PDF -->
+
             <div class="tool-card merge-card">
-                <div class="tool-icon">
-                    <i class="fas fa-object-group"></i>
-                </div>
+                <div class="tool-icon"><i class="fas fa-object-group"></i></div>
                 <h3>Merge PDF</h3>
                 <p>Combine multiple PDF files into a single document in any order.</p>
-                <a href="merge pdf.html" target="_blank" class="tool-btn" onclick="showLinkAlert()">
-                    <i class="fas fa-external-link-alt"></i> Merge PDFs
-                </a>
+                <a href="merge pdf.html" target="_blank" class="tool-btn"><i class="fas fa-external-link-alt"></i> Merge PDFs</a>
             </div>
-            
-            <!-- Split PDF -->
+
             <div class="tool-card split-card">
-                <div class="tool-icon">
-                    <i class="fas fa-cut"></i>
-                </div>
+                <div class="tool-icon"><i class="fas fa-cut"></i></div>
                 <h3>Split PDF</h3>
                 <p>Extract specific pages or split a PDF into multiple documents.</p>
-                <a href="Split PDF.html" target="_blank" class="tool-btn" onclick="showLinkAlert(')">
-                    <i class="fas fa-external-link-alt"></i> Split PDF
-                </a>
+                <a href="Split PDF.html" target="_blank" class="tool-btn"><i class="fas fa-external-link-alt"></i> Split PDF</a>
             </div>
-            
-            <!-- Compress PDF -->
+
             <div class="tool-card compress-card">
-                <div class="tool-icon">
-                    <i class="fas fa-compress-alt"></i>
-                </div>
+                <div class="tool-icon"><i class="fas fa-compress-alt"></i></div>
                 <h3>Compress PDF</h3>
                 <p>Reduce PDF file size while maintaining quality for easy sharing.</p>
-                <a href="Compress PDF.html" target="_blank" class="tool-btn" onclick="showLinkAlert()">
-                    <i class="fas fa-external-link-alt"></i> Compress PDF
-                </a>
+                <a href="Compress PDF.html" target="_blank" class="tool-btn"><i class="fas fa-external-link-alt"></i> Compress PDF</a>
             </div>
-            
-            <!-- Convert PDF -->
+
             <div class="tool-card convert-card">
-                <div class="tool-icon">
-                    <i class="fas fa-exchange-alt"></i>
-                </div>
+                <div class="tool-icon"><i class="fas fa-exchange-alt"></i></div>
                 <h3>Convert PDF</h3>
                 <p>Convert PDFs to Word, Excel, PowerPoint, images and vice versa.</p>
-                <a href="https://smallpdf.com/pdf-converter" target="_blank" class="tool-btn" onclick="showLinkAlert(event, 'smallPDF Convert Tool')">
-                    <i class="fas fa-external-link-alt"></i> Convert PDF
-                </a>
+                <a href="https://smallpdf.com/pdf-converter" target="_blank" class="tool-btn"><i class="fas fa-external-link-alt"></i> Convert PDF</a>
             </div>
-            
-            <!-- Rotate PDF -->
+
             <div class="tool-card rotate-card">
-                <div class="tool-icon">
-                    <i class="fas fa-redo-alt"></i>
-                </div>
+                <div class="tool-icon"><i class="fas fa-redo-alt"></i></div>
                 <h3>Rotate PDF</h3>
                 <p>Rotate PDF pages 90° clockwise or counterclockwise in batch.</p>
-                <a href="Rotate PDF.html" target="_blank" class="tool-btn" onclick="showLinkAlert()">
-                    <i class="fas fa-external-link-alt"></i> Rotate PDF
-                </a>
+                <a href="Rotate PDF.html" target="_blank" class="tool-btn"><i class="fas fa-external-link-alt"></i> Rotate PDF</a>
             </div>
-            
-            <!-- Unlock PDF -->
+
             <div class="tool-card unlock-card">
-                <div class="tool-icon">
-                    <i class="fas fa-unlock-alt"></i>
-                </div>
+                <div class="tool-icon"><i class="fas fa-unlock-alt"></i></div>
                 <h3>Unlock PDF</h3>
                 <p>Remove password protection from PDFs to edit, copy or print.</p>
-                <a href="Unlock PDF.html" target="_blank" class="tool-btn" onclick="showLinkAlert()">
-                    <i class="fas fa-external-link-alt"></i> Unlock PDF
-                </a>
+                <a href="Unlock PDF.html" target="_blank" class="tool-btn"><i class="fas fa-external-link-alt"></i> Unlock PDF</a>
             </div>
-            <!-- page per sheet PDF -->
-            <div class="Gemini_Generated_Image_5rzmud5rzmud5rzm.jpg">
-                <div class="tool-icon">
-                    <i class="fas fa-unlock-alt"></i>
-                </div>
+
+            <!-- Pages Per Sheet PDF -->
+            <div class="tool-card pages-card">
+                <div class="tool-icon"><i class="fas fa-th"></i></div>
                 <h3>Pages Per Sheet</h3>
-                <p>4, 8, 12, 16, 20, 24 Pages Per Sheet</p>
-                <a href="Pages Per Sheet.html" target="_blank" class="tool-btn" onclick="showLinkAlert()">
-                    <i class="fas fa-external-link-alt"></i> Pages Per Sheet
-                </a>
+                <p>Place 4, 8, 12, 16, 20 or 24 pages on one printed sheet.</p>
+                <a href="Pages Per Sheet.html" target="_blank" class="tool-btn"><i class="fas fa-external-link-alt"></i> Pages Per Sheet</a>
             </div>
-            <!-- Watermark PDF -->
+
             <div class="tool-card watermark-card">
-                <div class="tool-icon">
-                    <i class="fas fa-tint"></i>
-                </div>
+                <div class="tool-icon"><i class="fas fa-tint"></i></div>
                 <h3>Watermark PDF</h3>
                 <p>Add text or image watermarks to protect and brand your PDFs.</p>
-                <a href="Watermark PDF.html" target="_blank" class="tool-btn" onclick="showLinkAlert()">
-                    <i class="fas fa-external-link-alt"></i> Watermark PDF
-                </a>
+                <a href="Watermark PDF.html" target="_blank" class="tool-btn"><i class="fas fa-external-link-alt"></i> Watermark PDF</a>
             </div>
         </div>
-        
+
         <div style="text-align: center; margin-top: 3rem; padding: 1.5rem; background: #E8EAF6; border-radius: var(--border-radius);">
-            <p><strong>Note:</strong> These buttons link to iLovePDF, a popular online PDF tool service. For "Invert PDF" which is less common, it links to their main page where you can explore their tools.</p>
+            <p><strong>Note:</strong> These tools open directly in your browser or in an external PDF service when needed.</p>
         </div>
     </section>
 
@@ -710,17 +604,17 @@
                 <div class="step">
                     <div class="step-number">1</div>
                     <h3>Choose Your Tool</h3>
-                    <p>Select from our 8 powerful PDF tools based on what you need to accomplish.</p>
+                    <p>Select from our 9 PDF tools based on what you need to accomplish.</p>
                 </div>
                 <div class="step">
                     <div class="step-number">2</div>
                     <h3>Click the Button</h3>
-                    <p>Click the tool button to be redirected to a trusted PDF service that offers that functionality.</p>
+                    <p>Click the tool button to open the selected PDF utility.</p>
                 </div>
                 <div class="step">
                     <div class="step-number">3</div>
                     <h3>Upload & Process</h3>
-                    <p>Upload your PDF file and let the service process it. Download your modified file.</p>
+                    <p>Upload your PDF file and process it. Download your modified file.</p>
                 </div>
             </div>
         </div>
@@ -739,21 +633,22 @@
                         <a href="#" style="color: white; font-size: 1.5rem;"><i class="fab fa-linkedin"></i></a>
                     </div>
                 </div>
-                
+
                 <div class="footer-column">
                     <h3>Tools</h3>
                     <ul>
-                        <li><a href="INVERT PDF.html" onclick="scrollToTools()">Invert PDF</a></li>
-                        <li><a href="#tools" onclick="scrollToTools()">Merge PDF</a></li>
-                        <li><a href="#tools" onclick="scrollToTools()">Split PDF</a></li>
-                        <li><a href="#tools" onclick="scrollToTools()">Compress PDF</a></li>
-                        <li><a href="#tools" onclick="scrollToTools()">Convert PDF</a></li>
-                        <li><a href="#tools" onclick="scrollToTools()">Rotate PDF</a></li>
-                        <li><a href="#tools" onclick="scrollToTools()">Unlock PDF</a></li>
-                        <li><a href="#tools" onclick="scrollToTools()">Watermark PDF</a></li>
+                        <li><a href="INVERT PDF.html">Invert PDF</a></li>
+                        <li><a href="merge pdf.html">Merge PDF</a></li>
+                        <li><a href="Split PDF.html">Split PDF</a></li>
+                        <li><a href="Compress PDF.html">Compress PDF</a></li>
+                        <li><a href="https://smallpdf.com/pdf-converter">Convert PDF</a></li>
+                        <li><a href="Rotate PDF.html">Rotate PDF</a></li>
+                        <li><a href="Unlock PDF.html">Unlock PDF</a></li>
+                        <li><a href="Pages Per Sheet.html">Pages Per Sheet</a></li>
+                        <li><a href="Watermark PDF.html">Watermark PDF</a></li>
                     </ul>
                 </div>
-                
+
                 <div class="footer-column">
                     <h3>Resources</h3>
                     <ul>
@@ -764,26 +659,25 @@
                         <li><a href="#">Support</a></li>
                     </ul>
                 </div>
-                
+
                 <div class="footer-column">
                     <h3>Contact</h3>
                     <ul>
                         <li><i class="fas fa-envelope"></i> rakibul8340407@gmail.com</li>
-                        <li><i class="fas fa-globe"></i>https://rakibul667.top/</li>
-                        <li><i class="fas fa-map-marker-alt"></i> CHANDRA,SHALIKHA,MAGURA</li>
+                        <li><i class="fas fa-globe"></i> https://rakibul667.top/</li>
+                        <li><i class="fas fa-map-marker-alt"></i> CHANDRA, SHALIKHA, MAGURA</li>
                     </ul>
                 </div>
             </div>
-            
+
             <div class="copyright">
                 <p>&copy; 2026 PDF Toolkit. All rights reserved. This website developed by RAKIBUL IT</p>
             </div>
         </div>
     </footer>
 
-    <!-- Link Alert -->
     <div class="link-alert" id="linkAlert">
-        <p>You are being redirected to <strong id="toolName">iLovePDF</strong>, an external PDF tool service.</p>
+        <p>You are being redirected to <strong id="toolName">the PDF tool</strong>.</p>
         <p style="font-size: 0.9rem; color: #666;">Click Continue to proceed or Cancel to stay on this page.</p>
         <div style="margin-top: 1rem;">
             <button id="continueBtn">Continue</button>
@@ -792,79 +686,47 @@
     </div>
 
     <script>
-        // External links configuration
-        const externalLinks = {
-            'invert': 'INVERT PDF.html',
-            'merge': 'https://www.ilovepdf.com/merge_pdf',
-            'split': 'https://www.ilovepdf.com/split_pdf',
-            'compress': 'https://www.ilovepdf.com/compress_pdf',
-            'convert': 'https://www.ilovepdf.com/pdf_to_word',
-            'rotate': 'https://www.ilovepdf.com/rotate_pdf',
-            'unlock': 'https://www.ilovepdf.com/unlock_pdf',
-            'watermark': 'https://www.ilovepdf.com/add_watermark_to_pdf'
-        };
-
-        // Link alert functionality
         let pendingUrl = '';
-        
-        function showLinkAlert(event, toolName) {
-            event.preventDefault();
-            pendingUrl = event.target.href;
-            
-            document.getElementById('toolName').textContent = toolName;
-            document.getElementById('linkAlert').classList.add('show');
-            
-            return false;
-        }
-        
+
+        document.querySelectorAll('.tool-btn').forEach(function(button) {
+            button.addEventListener('click', function(event) {
+                event.preventDefault();
+                pendingUrl = this.href;
+
+                const title = this.closest('.tool-card').querySelector('h3').textContent;
+                document.getElementById('toolName').textContent = title;
+                document.getElementById('linkAlert').classList.add('show');
+            });
+        });
+
         function closeAlert() {
             document.getElementById('linkAlert').classList.remove('show');
             pendingUrl = '';
         }
-        
-        // Set up alert buttons
+
         document.getElementById('continueBtn').addEventListener('click', function() {
             if (pendingUrl) {
                 window.open(pendingUrl, '_blank');
                 closeAlert();
             }
         });
-        
+
         document.getElementById('cancelBtn').addEventListener('click', closeAlert);
-        
-        // Close alert when clicking outside
+
         document.addEventListener('click', function(event) {
             const alertBox = document.getElementById('linkAlert');
-            if (alertBox.classList.contains('show') && !alertBox.contains(event.target)) {
-                // Check if click was on a tool button
-                if (!event.target.closest('.tool-btn')) {
-                    closeAlert();
-                }
+            if (alertBox.classList.contains('show') && !alertBox.contains(event.target) && !event.target.closest('.tool-btn')) {
+                closeAlert();
             }
         });
-        
-        // Smooth scrolling
-        function scrollToTools() {
-            document.getElementById('tools').scrollIntoView({ 
-                behavior: 'smooth',
-                block: 'start'
-            });
-        }
-        
-        // Add hover effects to tool cards
+
         document.querySelectorAll('.tool-card').forEach(card => {
-            card.addEventListener('mouseenter', function() {
-                this.style.transform = 'translateY(-8px)';
-            });
-            
-            card.addEventListener('mouseleave', function() {
-                this.style.transform = 'translateY(0)';
-            });
+            card.addEventListener('mouseenter', function() { this.style.transform = 'translateY(-8px)'; });
+            card.addEventListener('mouseleave', function() { this.style.transform = 'translateY(0)'; });
         });
-        
-        // Initialize
+
         document.addEventListener('DOMContentLoaded', function() {
-            console.log('PDF Toolkit loaded with 8 tools and external links');
+            console.log('PDF Toolkit loaded with 9 tools');
         });
     </script>
 </body>
