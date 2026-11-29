@@ -5,226 +5,306 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Verification: Citizenship Check | নাগরিকত্ব যাচাই</title>
   <style>
-    /* ================= 1. Definitions & Reset ================= */
     :root {
-      --bd-green: #006A4E;
-      --bd-red: #F42A41;
-      --bg-dark: #021812;
-      --text-main: #FFFFFF;
-      --text-muted: #94A3B8;
-      --font-body: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      --green: #006a4e;
+      --green-light: #00a878;
+      --red: #f42a41;
+      --cyan: #4deeea;
+      --ink: #edfdf7;
+      --muted: #a6bbb3;
+      --glass: rgba(8, 38, 29, 0.64);
+      --glass-border: rgba(255, 255, 255, 0.12);
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
-      background-color: var(--bg-dark);
-      font-family: var(--font-body);
       min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: var(--text-main);
-      overflow: hidden; /* Ambient background won't scroll */
+      overflow: hidden;
+      display: grid;
+      place-items: center;
       position: relative;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 16% 18%, rgba(0, 168, 120, 0.24), transparent 25rem),
+        radial-gradient(circle at 82% 78%, rgba(244, 42, 65, 0.15), transparent 24rem),
+        linear-gradient(145deg, #03140f 0%, #071f18 55%, #020f0b 100%);
     }
 
-    /* ================= 2. Ambient Animated Background ================= */
-    .ambient-glow {
-      position: absolute;
-      width: 500px;
-      height: 500px;
-      background: radial-gradient(circle, rgba(0, 106, 78, 0.4) 0%, transparent 75%);
-      border-radius: 50%;
-      animation: ambientPulse 5s ease-in-out infinite;
-      z-index: 0;
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      opacity: 0.22;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+      background-size: 44px 44px;
+      mask-image: radial-gradient(circle, black 20%, transparent 82%);
       pointer-events: none;
     }
 
-    /* ================= 3. Main Verification Card ================= */
+    .aurora {
+      position: fixed;
+      width: 36rem;
+      height: 36rem;
+      border-radius: 50%;
+      filter: blur(55px);
+      opacity: 0.26;
+      pointer-events: none;
+      animation: auroraFloat 10s ease-in-out infinite alternate;
+    }
+
+    .aurora-one { top: -16rem; left: -10rem; background: #008e69; }
+    .aurora-two {
+      right: -14rem;
+      bottom: -18rem;
+      background: #b51f38;
+      animation-delay: -5s;
+    }
+
     .verification-card {
       position: relative;
       z-index: 2;
-      background: rgba(4, 30, 22, 0.85); /* Semi-transparent Green */
-      border: 1px solid rgba(0, 255, 170, 0.2);
-      backdrop-filter: blur(16px);
-      border-radius: 24px;
-      padding: 50px 40px;
-      max-width: 500px;
-      width: 90%;
+      width: min(500px, calc(100% - 32px));
+      padding: 46px 38px 42px;
       text-align: center;
-      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
-      /* Entrance Animation */
-      animation: cardEntrance 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      border: 1px solid var(--glass-border);
+      border-radius: 28px;
+      background:
+        linear-gradient(145deg, rgba(255, 255, 255, 0.07), transparent 40%),
+        var(--glass);
+      box-shadow:
+        0 24px 80px rgba(0, 0, 0, 0.48),
+        inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(22px) saturate(140%);
+      -webkit-backdrop-filter: blur(22px) saturate(140%);
+      animation: cardEntrance 0.85s cubic-bezier(0.16, 1, 0.3, 1) both;
     }
 
-    /* Status Circle with Pulsing Red Disk */
-    .status-area {
-      width: 130px;
-      height: 130px;
-      margin: 0 auto 30px;
-      position: relative;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+    .verification-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: linear-gradient(115deg, rgba(255, 255, 255, 0.12), transparent 20%, transparent 75%);
+      opacity: 0.55;
+      pointer-events: none;
     }
+
+    .status-area {
+      width: 136px;
+      height: 136px;
+      margin: 0 auto 26px;
+      display: grid;
+      place-items: center;
+      position: relative;
+      filter: drop-shadow(0 12px 28px rgba(244, 42, 65, 0.18));
+      animation: statusEntrance 0.8s 0.18s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    .outer-ring,
+    .outer-ring::before,
+    .outer-ring::after { position: absolute; border-radius: 50%; }
 
     .outer-ring {
-      position: absolute;
-      width: 100%;
-      height: 100%;
-      border: 3px dashed rgba(0, 255, 170, 0.4);
-      border-radius: 50%;
-      animation: spin 15s linear infinite;
+      inset: 0;
+      border: 2px dashed rgba(77, 238, 234, 0.42);
+      animation: spin 18s linear infinite;
+    }
+
+    .outer-ring::before {
+      content: "";
+      inset: 11px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .outer-ring::after {
+      content: "";
+      width: 8px;
+      height: 8px;
+      top: 7px;
+      left: 50%;
+      background: var(--cyan);
+      box-shadow: 0 0 14px var(--cyan);
+      transform: translateX(-50%);
     }
 
     .pulsing-disk {
-      width: 65px;
-      height: 65px;
-      background-color: var(--bd-red);
+      width: 64px;
+      height: 64px;
+      position: relative;
+      z-index: 2;
       border-radius: 50%;
-      box-shadow: 0 0 35px var(--bd-red);
-      animation: corePulse 2.5s ease-in-out infinite;
-      z-index: 3;
+      background:
+        radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.38), transparent 18%),
+        var(--red);
+      box-shadow:
+        0 0 0 10px rgba(244, 42, 65, 0.08),
+        0 0 34px rgba(244, 42, 65, 0.72);
+      animation: corePulse 2.4s ease-in-out infinite;
     }
 
-    /* Text & Content Animations */
     h1 {
-      font-size: 1.6rem;
-      font-weight: 700;
-      margin-bottom: 12px;
-      color: #FFFFFF;
-      opacity: 0; /* Delay reveal */
-      animation: fadeInUp 0.5s ease forwards 0.4s;
+      margin-bottom: 10px;
+      font-size: clamp(1.45rem, 5vw, 1.75rem);
+      letter-spacing: -0.02em;
+      opacity: 0;
+      animation: revealUp 0.65s 0.38s ease-out forwards;
     }
 
     .bilingual {
-      font-size: 1.1rem;
-      color: #e2e8f0;
-      margin-bottom: 30px;
-      line-height: 1.6;
+      max-width: 390px;
+      margin: 0 auto 0;
+      color: #e2eee9;
+      font-size: 1.05rem;
+      line-height: 1.65;
       opacity: 0;
-      animation: fadeInUp 0.5s ease forwards 0.6s;
+      animation: revealUp 0.65s 0.52s ease-out forwards;
     }
 
-    /* Choice Buttons Group */
+    .bilingual.english {
+      margin-top: 4px;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
     .btn-group {
+      margin-top: 28px;
       display: flex;
-      gap: 15px;
       justify-content: center;
+      gap: 12px;
       flex-wrap: wrap;
       opacity: 0;
-      animation: fadeInUp 0.5s ease forwards 0.8s;
+      animation: revealUp 0.65s 0.68s ease-out forwards;
     }
 
     .btn {
-      padding: 14px 36px;
-      border-radius: 12px;
-      font-weight: 600;
-      font-size: 0.95rem;
+      min-width: 138px;
+      padding: 13px 24px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 13px;
+      border: 1px solid transparent;
       text-decoration: none;
-      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-      position: relative;
-      overflow: hidden;
+      font-weight: 700;
+      font-size: 0.95rem;
+      transition:
+        transform 0.24s cubic-bezier(0.16, 1, 0.3, 1),
+        box-shadow 0.24s ease,
+        background 0.24s ease,
+        border-color 0.24s ease;
     }
 
-    /* Option 1: Yes (Bangladesh Green/Cyan) */
+    .btn:focus-visible {
+      outline: 3px solid rgba(77, 238, 234, 0.5);
+      outline-offset: 4px;
+    }
+
     .btn-yes {
-      background: linear-gradient(135deg, var(--bd-green) 0%, #008864 100%);
-      color: #FFFFFF;
-      box-shadow: 0 4px 15px rgba(0, 106, 78, 0.4);
+      color: white;
+      background: linear-gradient(135deg, var(--green), var(--green-light));
+      box-shadow: 0 8px 24px rgba(0, 106, 78, 0.38);
     }
 
     .btn-yes:hover {
-      transform: translateY(-3px);
-      box-shadow: 0 8px 30px rgba(0, 255, 170, 0.7);
+      transform: translateY(-4px) scale(1.02);
+      box-shadow: 0 14px 34px rgba(0, 168, 120, 0.42);
     }
 
-    /* Option 2: No (Outline style) */
     .btn-no {
-      background: transparent;
-      color: var(--text-muted);
-      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #d7e4df;
+      border-color: rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.055);
     }
 
     .btn-no:hover {
-      background: rgba(255, 255, 255, 0.1);
-      border-color: var(--bd-red);
-      color: var(--text-main);
-      transform: translateY(-3px);
+      transform: translateY(-4px);
+      color: white;
+      border-color: rgba(244, 42, 65, 0.72);
+      background: rgba(244, 42, 65, 0.09);
+      box-shadow: 0 12px 28px rgba(244, 42, 65, 0.12);
     }
 
-    /* ================= 4. Keyframe Animations ================= */
+    .btn:active { transform: translateY(-1px) scale(0.98); }
 
     @keyframes cardEntrance {
-      0% { opacity: 0; transform: translateY(40px) scale(0.95); }
-      100% { opacity: 1; transform: translateY(0) scale(1); }
+      from { opacity: 0; transform: translateY(42px) scale(0.94); filter: blur(10px); }
+      to { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
     }
 
-    @keyframes ambientPulse {
-      0%, 100% { transform: scale(1); opacity: 0.3; }
-      50% { transform: scale(1.3); opacity: 0.7; }
+    @keyframes statusEntrance {
+      from { opacity: 0; transform: scale(0.65) rotate(-12deg); }
+      to { opacity: 1; transform: scale(1) rotate(0); }
     }
 
-    @keyframes spin {
-      100% { transform: rotate(360deg); }
+    @keyframes revealUp {
+      from { opacity: 0; transform: translateY(16px); filter: blur(5px); }
+      to { opacity: 1; transform: translateY(0); filter: blur(0); }
     }
 
     @keyframes corePulse {
-      0%, 100% { transform: scale(1); box-shadow: 0 0 20px var(--bd-red); }
-      50% { transform: scale(1.1); box-shadow: 0 0 45px var(--bd-red), 0 0 15px #00e1ff; }
+      0%, 100% {
+        transform: scale(1);
+        box-shadow: 0 0 0 10px rgba(244, 42, 65, 0.08), 0 0 28px rgba(244, 42, 65, 0.58);
+      }
+      50% {
+        transform: scale(1.11);
+        box-shadow:
+          0 0 0 18px rgba(244, 42, 65, 0),
+          0 0 46px rgba(244, 42, 65, 0.88),
+          0 0 18px rgba(77, 238, 234, 0.48);
+      }
     }
 
-    @keyframes fadeInUp {
-      0% { opacity: 0; transform: translateY(15px); }
-      100% { opacity: 1; transform: translateY(0); }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    @keyframes auroraFloat {
+      from { transform: translate3d(-2%, -2%, 0) scale(0.9); }
+      to { transform: translate3d(9%, 7%, 0) scale(1.12); }
     }
 
-    /* Final State Screen */
-    .final-screen {
-      display: none; /* JS will reveal this */
-      text-align: center;
-      position: relative;
-      z-index: 5;
+    @media (max-width: 520px) {
+      .verification-card { padding: 38px 20px 34px; border-radius: 22px; }
+      .status-area { width: 118px; height: 118px; }
+      .pulsing-disk { width: 58px; height: 58px; }
+      .btn-group { flex-direction: column; align-items: stretch; }
+      .btn { width: 100%; }
     }
 
-    .confirm-icon {
-      font-size: 5rem;
-      margin-bottom: 10px;
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
     }
-
   </style>
 </head>
 <body>
+  <div class="aurora aurora-one"></div>
+  <div class="aurora aurora-two"></div>
 
-  <!-- Animated Ambient Background Layer -->
-  <div class="ambient-glow"></div>
-
-  <!-- The Main Decision Card -->
-  <div class="verification-card" id="initial-screen">
-    <div class="status-area">
+  <main class="verification-card" id="initial-screen">
+    <div class="status-area" aria-hidden="true">
       <div class="outer-ring"></div>
-      <div class="pulsing-disk" title="Dynamic Bangladesh National Symbol"></div>
+      <div class="pulsing-disk"></div>
     </div>
 
     <h1>নাগরিকত্ব যাচাইকরণ</h1>
-    <p class="bilingual">আপনি কি বাংলাদেশের নাগরিক বা আপনি কি বর্তমানে বাংলাদেশে বসবাস করছেন?</p>
-    <p class="bilingual" style="color:var(--text-muted); margin-top:-20px;">Are you from Bangladesh (Citizen/Resident)?</p>
+    <p class="bilingual">
+      আপনি কি বাংলাদেশের নাগরিক বা আপনি কি বর্তমানে বাংলাদেশে বসবাস করছেন?
+    </p>
+    <p class="bilingual english">
+      Are you from Bangladesh (Citizen/Resident)?
+    </p>
 
     <div class="btn-group">
-      <!-- 'Yes' goes green on hover -->
-      <a href="404-page-not-found.html" class="btn btn-yes" onclick="showChoice('Yes')">হ্যাঁ (Yes)</a>
-      <!-- 'No' gets red outline on hover -->
-      <a href="MAIN WEB.html" class="btn btn-no" onclick="showChoice('No')">না (No)</a>
+      <a href="404-page-not-found.html" class="btn btn-yes">হ্যাঁ (Yes)</a>
+      <a href="MAIN WEB.html" class="btn btn-no">না (No)</a>
     </div>
-  </div>
-
-  
-  </script>
-
+  </main>
 </body>
 </html>
