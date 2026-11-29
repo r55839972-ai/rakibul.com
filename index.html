@@ -170,8 +170,23 @@
       font-size: 0.92rem;
     }
 
+    .vpn-notice {
+      margin: 24px auto 14px;
+      max-width: 390px;
+      padding: 10px 14px;
+      border: 1px solid rgba(244, 42, 65, 0.42);
+      border-radius: 10px;
+      color: #ffdfe3;
+      background: rgba(244, 42, 65, 0.10);
+      font-size: 0.88rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      opacity: 0;
+      animation: revealUp 0.65s 0.62s ease-out forwards;
+    }
+
     .btn-group {
-      margin-top: 28px;
       display: flex;
       justify-content: center;
       gap: 12px;
@@ -270,6 +285,7 @@
       .verification-card { padding: 38px 20px 34px; border-radius: 22px; }
       .status-area { width: 118px; height: 118px; }
       .pulsing-disk { width: 58px; height: 58px; }
+      .vpn-notice { margin-top: 20px; }
       .btn-group { flex-direction: column; align-items: stretch; }
       .btn { width: 100%; }
     }
@@ -300,6 +316,8 @@
     <p class="bilingual english">
       Are you from Bangladesh (Citizen/Resident)?
     </p>
+
+    <p class="vpn-notice">NO VPN ALLOW FOR USEING THIS SITE</p>
 
     <div class="btn-group">
       <a href="404-page-not-found.html" class="btn btn-yes">হ্যাঁ (Yes)</a>
