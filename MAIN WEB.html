@@ -640,7 +640,38 @@
             font-size: 14px;
         }
 
+        .announcement-bar {
+            height: 40px;
+            margin-top: -20px;
+            overflow: hidden;
+            background: linear-gradient(110deg, #293a4a, #413636, #34495e, #413636);
+            background-size: 250% 100%;
+            animation: announcementGradient 10s ease-in-out infinite;
+        }
+
+        .announcement-bar marquee {
+            height: 40px;
+        }
+
+        .announcement-bar a {
+            color: white;
+            line-height: 40px;
+            font-size: 18px;
+            white-space: nowrap;
+        }
+
         /* Animations */
+        @keyframes announcementGradient {
+            0%,
+            100% {
+                background-position: 0% 50%;
+            }
+
+            50% {
+                background-position: 100% 50%;
+            }
+        }
+
         @keyframes fadeIn {
             from {
                 opacity: 0;
@@ -672,6 +703,12 @@
             to {
                 opacity: 1;
                 transform: translateY(0);
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .announcement-bar {
+                animation: none;
             }
         }
 
@@ -796,11 +833,11 @@
         </div>
     </section>   
 <div class="fluid ng-scope" ng-if="bnContent.length > 0" style="">
-    <div style="background-color: rgb(65, 54, 54); margin-top: -20px !important; height: 40px; ">
+    <div class="announcement-bar">
         <marquee direction="left" scrollamount="5" onmouseover="this.stop();" onmouseout="this.start();">
             <md-list-item role="listitem" class="md-no-proxy _md">
                 <!-- ngRepeat: bc in bnContent --><span ng-repeat="bc in bnContent" class="ng-scope">
-                    <a style="color: white; line-height: 250%;font-size: 18px">Notice to Our Valued Community in Bangladesh To our incredible creators, innovators, and everyday users across Bangladesh: Effective immediately, **all services have been discontinued for users in Bangladesh**. We want to express our deepest gratitude for the passion, talent, and energy you brought to our platform. From late-night coding sessions and digital craftsmanship to vibrant creative projects, your contributions have been nothing short of extraordinary. While this chapter comes to an end, the talent, skill, and creative spark of Bangladesh's digital community will continue to shine across the global stage. Thank you for being a vital part of our journey. --- *For data export, account inquiries, or support during this transition, please reach out to our official support channels.*.🛍️ Explore our services/products: Visit our official webside to see what’s new.Thank you for visiting. We’re glad to have you here — and we’re just getting started!</a>&nbsp;&nbsp;&nbsp;::&nbsp;&nbsp;&nbsp;
+                    <a>Notice to Our Valued Community in Bangladesh To our incredible creators, innovators, and everyday users across Bangladesh: Effective immediately, **all services have been discontinued for users in Bangladesh**. We want to express our deepest gratitude for the passion, talent, and energy you brought to our platform. From late-night coding sessions and digital craftsmanship to vibrant creative projects, your contributions have been nothing short of extraordinary. While this chapter comes to an end, the talent, skill, and creative spark of Bangladesh's digital community will continue to shine across the global stage. Thank you for being a vital part of our journey. --- *For data export, account inquiries, or support during this transition, please reach out to our official support channels.*.🛍️ Explore our services/products: Visit our official webside to see what’s new.Thank you for visiting. We’re glad to have you here — and we’re just getting started!</a>&nbsp;&nbsp;&nbsp;::&nbsp;&nbsp;&nbsp;
                 </span><!-- end ngRepeat: bc in bnContent -->
             <div class="md-secondary-container"></div></md-list-item>
         </marquee>
