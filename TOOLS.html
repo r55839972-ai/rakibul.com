@@ -86,7 +86,10 @@
             position: sticky;
             top: 0;
             z-index: 1000;
+            transition: transform 0.25s ease;
         }
+
+        header.header-hidden { transform: translateY(-100%); }
 
         .header-content { display: flex; justify-content: space-between; align-items: center; }
         .logo { display: flex; align-items: center; gap: 12px; font-size: 1.8rem; font-weight: 700; }
@@ -425,5 +428,23 @@
         <div class="footer-column"><h3>Tools</h3><ul><li><a href="INVERT PDF.html">Invert PDF</a></li><li><a href="merge pdf.html">Merge PDF</a></li><li><a href="Split PDF.html">Split PDF</a></li><li><a href="Compress PDF.html">Compress PDF</a></li><li><a href="https://smallpdf.com/pdf-converter" target="_blank" rel="noopener noreferrer">Convert PDF</a></li><li><a href="Rotate PDF.html">Rotate PDF</a></li><li><a href="Unlock PDF.html">Unlock PDF</a></li><li><a href="Pages Per Sheet.html">Pages Per Sheet</a></li><li><a href="Watermark PDF.html">Watermark PDF</a></li></ul></div>
         <div class="footer-column"><h3>Contact</h3><ul><li><i class="fas fa-envelope"></i> rakibul8340407@gmail.com</li><li><i class="fas fa-globe"></i> https://rakibul667.top/</li><li><i class="fas fa-map-marker-alt"></i> CHANDRA, SHALIKHA, MAGURA</li></ul></div>
     </div><div class="copyright"><p>&copy; 2026 PDF Toolkit. All rights reserved. This website developed by RAKIBUL IT</p></div></div></footer>
+    <script>
+        const header = document.querySelector('header');
+        let lastScrollY = window.scrollY;
+
+        window.addEventListener('scroll', () => {
+            const currentScrollY = window.scrollY;
+
+            if (currentScrollY <= header.offsetHeight ||
+                header.matches(':focus-within') ||
+                currentScrollY < lastScrollY) {
+                header.classList.remove('header-hidden');
+            } else if (currentScrollY > lastScrollY) {
+                header.classList.add('header-hidden');
+            }
+
+            lastScrollY = currentScrollY;
+        }, { passive: true });
+    </script>
 </body>
 </html>
