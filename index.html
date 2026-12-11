@@ -376,6 +376,26 @@
             color: var(--text-light);
         }
 
+        .js-ready .about-text .about-reveal {
+            opacity: 0;
+            transform: translateY(24px);
+            transition: opacity 0.7s ease, transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+            transition-delay: var(--reveal-delay, 0s);
+        }
+
+        .js-ready .about-text .about-reveal.is-visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .js-ready .about-text .about-reveal {
+                opacity: 1;
+                transform: none;
+                transition: none;
+            }
+        }
+
         .skills {
             margin-top: 30px;
         }
@@ -828,6 +848,8 @@
 
     <script>
         (() => {
+            document.documentElement.classList.add('js-ready');
+
             const header = document.getElementById('header');
             let lastScrollY = window.scrollY;
 
@@ -840,9 +862,36 @@
                 } else if (currentScrollY > lastScrollY) {
                     header.classList.add('header-hidden');
                 }
-
                 lastScrollY = currentScrollY;
             }, { passive: true });
+
+            const initAboutReveal = () => {
+                const aboutText = document.querySelector('.about-text');
+                if (aboutText) {
+                    const revealItems = aboutText.querySelectorAll('h3, p');
+                    revealItems.forEach((item, index) => {
+                        item.classList.add('about-reveal');
+                        item.style.setProperty('--reveal-delay', `${index * 0.12}s`);
+                    });
+
+                    const aboutObserver = new IntersectionObserver((entries, observer) => {
+                        entries.forEach((entry) => {
+                            if (entry.isIntersecting) {
+                                revealItems.forEach((item) => item.classList.add('is-visible'));
+                                observer.disconnect();
+                            }
+                        });
+                    }, { threshold: 0.18 });
+
+                    aboutObserver.observe(aboutText);
+                }
+            };
+
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', initAboutReveal, { once: true });
+            } else {
+                initAboutReveal();
+            }
         })();
     </script>
 
