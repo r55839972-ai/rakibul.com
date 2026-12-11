@@ -152,8 +152,231 @@
         .footer-column a { color:#B0BEC5; text-decoration:none; transition:var(--transition); } .footer-column a:hover { color:white; padding-left:8px; }
         .copyright { text-align:center; padding-top:2rem; border-top:1px solid #37474F; color:#B0BEC5; font-size:.9rem; }
 
-        @media (max-width: 992px) { .hero h1 { font-size:2.5rem; } .header-content { flex-direction:column; gap:1.5rem; } nav ul { flex-wrap:wrap; justify-content:center; } }
-        @media (max-width: 768px) { .hero h1 { font-size:2rem; } .tools-grid { grid-template-columns:1fr; } .steps { flex-direction:column; align-items:center; } }
+        html {
+            scroll-behavior: smooth;
+            scroll-padding-top: 1rem;
+        }
+
+        body {
+            min-height: 100vh;
+            min-height: 100svh;
+            overflow-x: clip;
+        }
+
+        .container {
+            padding-inline: max(1rem, env(safe-area-inset-left)) max(1rem, env(safe-area-inset-right));
+        }
+
+        .header-content {
+            gap: 1rem;
+        }
+
+        .logo {
+            min-width: 0;
+            font-size: clamp(1.15rem, 3vw, 1.8rem);
+        }
+
+        .logo > div {
+            min-width: 0;
+        }
+
+        nav ul {
+            flex-wrap: wrap;
+            justify-content: flex-end;
+            gap: 0.35rem;
+        }
+
+        nav a {
+            display: inline-flex;
+            align-items: center;
+            min-height: 44px;
+            padding-inline: clamp(0.55rem, 1.4vw, 1rem);
+        }
+
+        .hero {
+            padding-block: clamp(2.5rem, 8vw, 4rem) 2rem;
+        }
+
+        .hero h1 {
+            font-size: clamp(2rem, 6vw, 3.2rem);
+            text-wrap: balance;
+        }
+
+        .hero p {
+            max-width: 65ch;
+            font-size: clamp(1rem, 2.5vw, 1.2rem);
+            text-wrap: pretty;
+        }
+
+        .section-title {
+            font-size: clamp(1.75rem, 4.5vw, 2.5rem);
+            text-wrap: balance;
+        }
+
+        .features-grid {
+            grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+            gap: clamp(1rem, 2.5vw, 2rem);
+        }
+
+        .tools-section {
+            padding: clamp(1.25rem, 4vw, 3rem);
+        }
+
+        .tools-grid {
+            grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+            gap: clamp(1rem, 2.5vw, 2rem);
+        }
+
+        .feature-card,
+        .tool-card {
+            min-width: 0;
+            height: 100%;
+        }
+
+        .tool-card {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: clamp(1.5rem, 4vw, 2.5rem) clamp(1.25rem, 3vw, 2rem);
+        }
+
+        .tool-card p {
+            max-width: 36ch;
+            text-wrap: pretty;
+        }
+
+        .tool-btn {
+            min-height: 48px;
+            margin-top: auto;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.4rem;
+        }
+
+        .steps {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+            justify-items: center;
+            gap: clamp(1.5rem, 4vw, 3rem);
+        }
+
+        .step {
+            width: 100%;
+            min-width: 0;
+        }
+
+        .footer-content {
+            grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+            gap: clamp(1.5rem, 4vw, 3rem);
+        }
+
+        .footer-column {
+            min-width: 0;
+            overflow-wrap: anywhere;
+        }
+
+        a:focus-visible {
+            outline: 3px solid #FFD54F;
+            outline-offset: 3px;
+        }
+
+        @media (max-width: 860px) {
+            header {
+                padding-block: 0.85rem;
+            }
+
+            .header-content {
+                flex-direction: column;
+                gap: 0.75rem;
+            }
+
+            nav ul {
+                justify-content: center;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding-inline: max(0.875rem, env(safe-area-inset-left)) max(0.875rem, env(safe-area-inset-right));
+            }
+
+            .logo {
+                gap: 0.6rem;
+            }
+
+            .logo i {
+                font-size: 1.8rem;
+            }
+
+            .tagline {
+                font-size: 0.75rem;
+            }
+
+            nav ul {
+                gap: 0.15rem;
+            }
+
+            nav a {
+                padding-inline: 0.55rem;
+                font-size: 0.9rem;
+            }
+
+            .features,
+            .how-it-works {
+                padding-block: 2rem;
+            }
+
+            .feature-card {
+                padding: 1.5rem;
+            }
+
+            .tools-section {
+                border-radius: 14px;
+            }
+
+            .section-title {
+                margin-bottom: 2.25rem;
+            }
+        }
+
+        @media (max-height: 500px) and (orientation: landscape) {
+            header {
+                position: relative;
+                padding-block: 0.65rem;
+            }
+
+            .header-content {
+                flex-direction: row;
+                flex-wrap: wrap;
+            }
+
+            nav ul {
+                justify-content: flex-end;
+            }
+
+            .hero {
+                padding-block: 1.5rem;
+            }
+
+            .glass-orb {
+                opacity: 0.5;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            html {
+                scroll-behavior: auto;
+            }
+
+            *,
+            *::before,
+            *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
     </style>
 </head>
 <body>
