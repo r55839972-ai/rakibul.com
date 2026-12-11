@@ -138,7 +138,6 @@
             --plum-ink: #32243B;
             --mist-lilac: #EAE3F2;
             --coral-glow: #F58A83;
-            --accent-rgb: 245, 138, 131;
         }
 
         * {
@@ -150,7 +149,7 @@
 
         body {
             background:
-                radial-gradient(circle at 8% 12%, rgba(var(--accent-rgb), 0.12), transparent 24rem),
+                radial-gradient(circle at 8% 12%, rgba(245, 138, 131, 0.12), transparent 24rem),
                 linear-gradient(180deg, #FBF9FC 0%, #F4EFF7 100%);
             color: var(--text-color);
             line-height: 1.6;
@@ -236,29 +235,6 @@
 
         nav ul li a:hover::after {
             width: 100%;
-        }
-
-        .theme-picker {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            color: #F9F5FB;
-            font-size: 14px;
-        }
-
-        .theme-picker select {
-            padding: 6px 10px;
-            border: 1px solid var(--primary-color);
-            border-radius: 6px;
-            background: rgba(50, 36, 59, 0.9);
-            color: white;
-            font: inherit;
-            cursor: pointer;
-        }
-
-        .theme-picker select:focus-visible {
-            outline: 2px solid var(--primary-color);
-            outline-offset: 2px;
         }
 
         .menu-toggle {
@@ -888,7 +864,7 @@
             height: 92vh;
             min-height: 680px;
             background:
-                radial-gradient(circle at 78% 24%, rgba(var(--accent-rgb), 0.34), transparent 20rem),
+                radial-gradient(circle at 78% 24%, rgba(245, 138, 131, 0.34), transparent 20rem),
                 linear-gradient(135deg, rgba(50, 36, 59, 0.96), rgba(50, 36, 59, 0.72)),
                 url('https://images.unsplash.com/photo-1498050108023-c5249f4df085?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80') no-repeat center center/cover;
         }
@@ -915,7 +891,7 @@
             background: var(--coral-glow);
             border-color: var(--coral-glow);
             border-radius: 999px;
-            box-shadow: 0 12px 30px rgba(var(--accent-rgb), 0.24);
+            box-shadow: 0 12px 30px rgba(245, 138, 131, 0.24);
         }
 
         .btn:hover {
@@ -966,7 +942,7 @@
         .services,
         .contact {
             background:
-                radial-gradient(circle at 92% 10%, rgba(var(--accent-rgb), 0.12), transparent 20rem),
+                radial-gradient(circle at 92% 10%, rgba(245, 138, 131, 0.12), transparent 20rem),
                 var(--mist-lilac);
         }
 
@@ -977,7 +953,7 @@
 
         .service-card:hover {
             box-shadow: 0 18px 45px rgba(50, 36, 59, 0.14);
-            border-color: rgba(var(--accent-rgb), 0.45);
+            border-color: rgba(245, 138, 131, 0.45);
         }
 
         .filter-btn.active,
@@ -986,7 +962,7 @@
         }
 
         .portfolio-overlay {
-            background: linear-gradient(135deg, rgba(50, 36, 59, 0.94), rgba(var(--accent-rgb), 0.88));
+            background: linear-gradient(135deg, rgba(50, 36, 59, 0.94), rgba(245, 138, 131, 0.88));
         }
 
         .contact-icon {
@@ -1002,7 +978,7 @@
         .contact-form input:focus,
         .contact-form textarea:focus {
             border-color: var(--coral-glow);
-            box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.12);
+            box-shadow: 0 0 0 3px rgba(245, 138, 131, 0.12);
         }
 
         footer {
@@ -1018,7 +994,7 @@
         }
 
         .announcement-bar {
-            background: linear-gradient(110deg, #32243B, #594361, rgba(var(--accent-rgb), 1), #594361);
+            background: linear-gradient(110deg, #32243B, #594361, #F58A83, #594361);
             background-size: 250% 100%;
         }
 
@@ -1056,16 +1032,6 @@
                     <li><a href="#services">Services</a></li>
                     <li><a href="#portfolio">Portfolio</a></li>
                     <li><a href="TOOLS.html" target="-blank">TOOLS</a></li>
-                    <li class="theme-picker">
-                        <label for="theme-select">Site color</label>
-                        <select id="theme-select" aria-label="Choose site color">
-                            <option value="coral">Coral</option>
-                            <option value="violet">Violet</option>
-                            <option value="ocean">Ocean</option>
-                            <option value="forest">Forest</option>
-                            <option value="gold">Gold</option>
-                        </select>
-                    </li>
                 </ul>
             </nav>
         </div>
@@ -1076,32 +1042,6 @@
             document.documentElement.classList.add('js-ready');
 
             const header = document.getElementById('header');
-            const themeSelect = document.getElementById('theme-select');
-            const themes = {
-                coral: { color: '#F58A83', rgb: '245, 138, 131' },
-                violet: { color: '#B69AE8', rgb: '182, 154, 232' },
-                ocean: { color: '#55B8E8', rgb: '85, 184, 232' },
-                forest: { color: '#63C69A', rgb: '99, 198, 154' },
-                gold: { color: '#F0B84B', rgb: '240, 184, 75' }
-            };
-            const applyTheme = (name) => {
-                const theme = themes[name];
-                if (!theme) return;
-
-                document.documentElement.style.setProperty('--primary-color', theme.color);
-                document.documentElement.style.setProperty('--accent-color', theme.color);
-                document.documentElement.style.setProperty('--coral-glow', theme.color);
-                document.documentElement.style.setProperty('--accent-rgb', theme.rgb);
-            };
-            const savedTheme = localStorage.getItem('site-theme');
-            const initialTheme = Object.prototype.hasOwnProperty.call(themes, savedTheme) ? savedTheme : 'coral';
-            themeSelect.value = initialTheme;
-            applyTheme(initialTheme);
-            themeSelect.addEventListener('change', () => {
-                applyTheme(themeSelect.value);
-                localStorage.setItem('site-theme', themeSelect.value);
-            });
-
             let lastScrollY = window.scrollY;
 
             window.addEventListener('scroll', () => {
