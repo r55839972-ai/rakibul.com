@@ -1,4 +1,3 @@
-<!DOCTYPE html>
 <html lang="en">
 
 <head>
@@ -169,6 +168,10 @@
         header.scrolled {
             padding: 10px 0;
             background-color: rgba(44, 62, 80, 0.95);
+        }
+
+        header.header-hidden {
+            transform: translateY(-100%);
         }
 
         .header-container {
@@ -819,6 +822,26 @@
             </nav>
         </div>
     </header>
+
+    <script>
+        (() => {
+            const header = document.getElementById('header');
+            let lastScrollY = window.scrollY;
+
+            window.addEventListener('scroll', () => {
+                const currentScrollY = window.scrollY;
+                header.classList.toggle('scrolled', currentScrollY > 50);
+
+                if (currentScrollY <= 50 || currentScrollY < lastScrollY) {
+                    header.classList.remove('header-hidden');
+                } else if (currentScrollY > lastScrollY) {
+                    header.classList.add('header-hidden');
+                }
+
+                lastScrollY = currentScrollY;
+            }, { passive: true });
+        })();
+    </script>
 
     <!-- Hero Section -->
     <section class="hero" id="home">
