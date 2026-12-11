@@ -5,8 +5,8 @@
     <meta name="msvalidate.01" content="691503D29FE226CC98A8A4903D4BA8A3" />
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#000000">
-    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="rgba(0, 0, 0, 0.75)">
+    <meta name="theme-color" content="#32243B">
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#32243B">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <title>RAKIBUL IT</title>
     <style>
@@ -128,13 +128,16 @@
     <link rel="stylesheet" href="0">
     <style>
         :root {
-            --primary-color: #3498db;
-            --secondary-color: #2c3e50;
-            --accent-color: #e74c3c;
-            --light-color: #ecf0f1;
-            --dark-color: #2c3e50;
-            --text-color: #333;
-            --text-light: #7f8c8d;
+            --primary-color: #F58A83;
+            --secondary-color: #32243B;
+            --accent-color: #F58A83;
+            --light-color: #F4EFF7;
+            --dark-color: #32243B;
+            --text-color: #32243B;
+            --text-light: #75667C;
+            --plum-ink: #32243B;
+            --mist-lilac: #EAE3F2;
+            --coral-glow: #F58A83;
         }
 
         * {
@@ -145,7 +148,9 @@
         }
 
         body {
-            background-color: #f5f5f5;
+            background:
+                radial-gradient(circle at 8% 12%, rgba(245, 138, 131, 0.12), transparent 24rem),
+                linear-gradient(180deg, #FBF9FC 0%, #F4EFF7 100%);
             color: var(--text-color);
             line-height: 1.6;
         }
@@ -821,6 +826,190 @@
 
             .section {
                 padding: 60px 0;
+            }
+        }
+
+        /* Plum Ink, Mist Lilac, and Coral Glow theme */
+        header {
+            background: rgba(50, 36, 59, 0.88);
+            backdrop-filter: blur(18px);
+            border-bottom: 1px solid rgba(234, 227, 242, 0.16);
+        }
+
+        header.scrolled {
+            background: rgba(50, 36, 59, 0.96);
+            box-shadow: 0 10px 30px rgba(50, 36, 59, 0.18);
+        }
+
+        .logo span,
+        .hero h1 span,
+        .service-icon {
+            color: var(--coral-glow);
+        }
+
+        nav,
+        nav ul {
+            background: transparent;
+        }
+
+        nav ul li a {
+            color: #F9F5FB;
+        }
+
+        nav ul li a::after {
+            background: var(--coral-glow);
+        }
+
+        .hero {
+            height: 92vh;
+            min-height: 680px;
+            background:
+                radial-gradient(circle at 78% 24%, rgba(245, 138, 131, 0.34), transparent 20rem),
+                linear-gradient(135deg, rgba(50, 36, 59, 0.96), rgba(50, 36, 59, 0.72)),
+                url('https://images.unsplash.com/photo-1498050108023-c5249f4df085?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80') no-repeat center center/cover;
+        }
+
+        .hero-content {
+            position: relative;
+            padding: 64px 48px;
+            border: 1px solid rgba(234, 227, 242, 0.22);
+            border-radius: 28px;
+            background: rgba(50, 36, 59, 0.28);
+            backdrop-filter: blur(12px);
+            box-shadow: 0 24px 70px rgba(24, 16, 31, 0.28);
+        }
+
+        .hero h1 {
+            letter-spacing: -1px;
+        }
+
+        .hero p {
+            color: #EAE3F2;
+        }
+
+        .btn {
+            background: var(--coral-glow);
+            border-color: var(--coral-glow);
+            border-radius: 999px;
+            box-shadow: 0 12px 30px rgba(245, 138, 131, 0.24);
+        }
+
+        .btn:hover {
+            color: var(--coral-glow);
+            background: rgba(50, 36, 59, 0.35);
+        }
+
+        .btn-outline {
+            border-color: #EAE3F2;
+            box-shadow: none;
+        }
+
+        .btn-outline:hover {
+            color: var(--plum-ink);
+        }
+
+        .section-title h2 {
+            color: var(--plum-ink);
+            letter-spacing: -0.5px;
+        }
+
+        .section-title h2::after {
+            width: 86px;
+            height: 4px;
+            border-radius: 999px;
+            background: linear-gradient(90deg, var(--coral-glow), #CBAFD8);
+        }
+
+        .about-img img,
+        .service-card,
+        .portfolio-item {
+            border: 1px solid rgba(50, 36, 59, 0.08);
+        }
+
+        .about-img::after {
+            border-color: var(--coral-glow);
+            border-radius: 10px;
+        }
+
+        .skill-bar {
+            background: #E7DFEC;
+        }
+
+        .skill-progress {
+            background: linear-gradient(90deg, var(--coral-glow), #C79DCB);
+        }
+
+        .services,
+        .contact {
+            background:
+                radial-gradient(circle at 92% 10%, rgba(245, 138, 131, 0.12), transparent 20rem),
+                var(--mist-lilac);
+        }
+
+        .service-card {
+            background: rgba(255, 255, 255, 0.82);
+            box-shadow: 0 12px 35px rgba(50, 36, 59, 0.08);
+        }
+
+        .service-card:hover {
+            box-shadow: 0 18px 45px rgba(50, 36, 59, 0.14);
+            border-color: rgba(245, 138, 131, 0.45);
+        }
+
+        .filter-btn.active,
+        .filter-btn:hover {
+            background: var(--coral-glow);
+        }
+
+        .portfolio-overlay {
+            background: linear-gradient(135deg, rgba(50, 36, 59, 0.94), rgba(245, 138, 131, 0.88));
+        }
+
+        .contact-icon {
+            background: var(--coral-glow);
+        }
+
+        .contact-form input,
+        .contact-form textarea {
+            background: rgba(255, 255, 255, 0.82);
+            border-color: #D8CCDF;
+        }
+
+        .contact-form input:focus,
+        .contact-form textarea:focus {
+            border-color: var(--coral-glow);
+            box-shadow: 0 0 0 3px rgba(245, 138, 131, 0.12);
+        }
+
+        footer {
+            background: var(--plum-ink);
+        }
+
+        .social-links a {
+            background: rgba(234, 227, 242, 0.12);
+        }
+
+        .social-links a:hover {
+            background: var(--coral-glow);
+        }
+
+        .announcement-bar {
+            background: linear-gradient(110deg, #32243B, #594361, #F58A83, #594361);
+            background-size: 250% 100%;
+        }
+
+        @media (max-width: 768px) {
+            nav {
+                background: rgba(50, 36, 59, 0.98);
+            }
+
+            .hero {
+                height: auto;
+                min-height: 640px;
+            }
+
+            .hero-content {
+                padding: 48px 24px;
             }
         }
     </style>
